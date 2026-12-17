@@ -1,6 +1,7 @@
 #include "OpenGLContext.h"
 #include "MelonLog.h"
 #include "Platform.h"
+#include <vector>
 
 void logEglError()
 {
@@ -107,11 +108,11 @@ bool OpenGLContext::InitContext(long sharedGlContext)
         melonDS::Platform::Log(melonDS::Platform::LogLevel::Debug, "Found %d configs", numConfigs);
     }
 
-    EGLConfig configs[numConfigs];
+    std::vector<EGLConfig> configs(numConfigs);
     EGLint selectedConfigNumber = -1;
 
     //eglChooseConfig(display, attributes, &selectedConfig, 1, &selectedConfigNumber);
-    eglChooseConfig(display, attributes, configs, numConfigs, &numConfigs);
+    eglChooseConfig(display, attributes, configs.data(), numConfigs, &numConfigs);
 
     for (int i = 0; i < numConfigs; i++)
     {
