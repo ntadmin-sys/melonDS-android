@@ -23,7 +23,9 @@ std::optional<FATStorageArgs> getSDCardArgs(SdCardSettings settings) noexcept
         .Filename = settings.imagePath,
         .Size = imgSizes[settings.imageSize],
         .ReadOnly = settings.readOnly,
-        .SourceDir = settings.folderSync ? std::make_optional(settings.folderPath) : std::nullopt
+        .SourceDir = settings.folderSync && settings.folderPath
+            ? std::make_optional(std::string(settings.folderPath))
+            : std::nullopt
     };
 }
 }
