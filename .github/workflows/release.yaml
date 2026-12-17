@@ -65,6 +65,9 @@ jobs:
             app/build/outputs/native-debug-symbols/gitHubProdRelease/native-debug-symbols.zip
 
   playstore-release:
+    # Play Store publishing requires repository credentials. Enable it by setting
+    # the MELONDS_PLAYSTORE_RELEASE_ENABLED variable to "true".
+    if: vars.MELONDS_PLAYSTORE_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
 
     steps:
