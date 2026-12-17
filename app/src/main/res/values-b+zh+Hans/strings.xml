@@ -223,6 +223,17 @@
     <string name="threaded_rendering_summary">启用后可提高 3D 游戏性能，但可能会引起图形故障。</string>
     <string name="category_video">视频</string>
     <string name="category_video_summary">过滤器，线程化渲染，FPS 计数器</string>
+    <string name="category_multiplayer">本地联机</string>
+    <string name="category_multiplayer_summary">创建或加入本地无线联机会话</string>
+    <string name="multiplayer_mode">联机模式</string>
+    <string name="multiplayer_player_name">玩家昵称</string>
+    <string name="multiplayer_max_players">最大玩家数</string>
+    <string name="multiplayer_scan_sessions">扫描联机会话</string>
+    <string name="multiplayer_scan_sessions_summary">在局域网中搜索可加入的会话</string>
+    <string name="multiplayer_scanning">正在搜索会话…</string>
+    <string name="multiplayer_no_sessions_found">未找到会话</string>
+    <string name="multiplayer_host_address">主机地址</string>
+    <string name="multiplayer_session_entry">%1$s（%2$d/%3$d 人）</string>
     <string name="filter">过滤器</string>
     <string name="internal_resolution">内部分辨率</string>
     <string name="renderer">渲染器</string>
@@ -538,6 +549,13 @@
         <item>6倍原生（1536x1152）</item>
         <item>7倍原生（1792x1344）</item>
         <item>8倍原生（2048x1536）</item>
+    </string-array>
+
+    <string-array name="multiplayer_mode_options">
+        <item>禁用</item>
+        <item>本地（同一应用）</item>
+        <item>局域网 – 创建会话</item>
+        <item>局域网 – 加入会话</item>
     </string-array>
 
     <string-array name="video_filtering_options">

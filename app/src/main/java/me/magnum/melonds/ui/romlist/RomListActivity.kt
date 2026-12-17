@@ -136,6 +136,12 @@ class RomListActivity : AppCompatActivity() {
                         val intent = Intent(this@RomListActivity, DSiWareManagerActivity::class.java)
                         startActivity(intent)
                     },
+                    onNavigateToMultiplayer = {
+                        val intent = Intent(this@RomListActivity, SettingsActivity::class.java).apply {
+                            putExtra(SettingsActivity.KEY_ENTRY_POINT, SettingsActivity.MULTIPLAYER_ENTRY_POINT)
+                        }
+                        startActivity(intent)
+                    },
                     retrieveRomIcon = { rom ->
                         viewModel.getRomIcon(rom)
                     },
