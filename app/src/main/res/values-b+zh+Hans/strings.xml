@@ -566,6 +566,11 @@
         <item>HQ4X</item>
         <item>Quilez</item>
         <item>LCD</item>
+        <item>扫描线</item>
+        <item>Super Eagle</item>
+        <item>FXAA</item>
+        <item>CRT</item>
+        <item>点阵</item>
     </string-array>
 
     <string-array name="dsi_camera_source_options">
@@ -637,5 +642,67 @@
         <item>左侧</item>
         <item>底部</item>
         <item>右侧</item>
+    </string-array>
+    <string name="copy">复制</string>
+    <string name="error_rom_out_of_memory">内存不足，无法解压「%1$s」，请手动解压 ROM。</string>
+    <string name="hint_search">搜索…</string>
+    <string name="downloading_update_version">正在下载更新 %1$s…</string>
+    <string name="rewind_window_position">回溯窗口位置</string>
+    <string name="sync_rtc_on_resume">恢复时同步 RTC</string>
+    <string name="sync_rtc_on_resume_summary">每次恢复模拟时，将模拟器时钟与设备的日期和时间同步。</string>
+    <string name="dsi_sd_card">DSi SD 卡</string>
+    <string name="dsi_sd_card_enabled">启用 SD 卡</string>
+    <string name="dsi_sd_card_enabled_summary">向 DSi 软件提供 SD 卡</string>
+    <string name="dsi_sd_card_image">SD 卡镜像</string>
+    <string name="dsi_sd_card_image_summary">不设置时将在应用内部存储中自动创建镜像</string>
+    <string name="dsi_sd_card_size">SD 卡容量</string>
+    <string name="dsi_sd_card_read_only">只读 SD 卡</string>
+    <string name="button_skin">按键皮肤</string>
+    <string name="button_skin_summary">自定义屏幕按键的外观</string>
+    <string name="button_skin_directory">自定义皮肤目录</string>
+    <string name="button_skin_directory_summary">选择自定义皮肤时，将从该目录加载图片</string>
+    <string name="button_skin_opacity">按键不透明度</string>
+    <string name="no_cheats_found_from_search">未找到与搜索匹配的金手指</string>
+    <string name="retroachievements_login_expired_status">RetroAchievements 登录已过期，点击重新登录</string>
+    <string name="achievements_login_expired">RetroAchievements 登录已过期！</string>
+    <string name="achievements_login_expired_tip">重新登录以启用 RetroAchievements</string>
+    <string name="connection_wifi_aware">Wi-Fi Aware</string>
+    <string name="connection_wifi_direct">Wi-Fi 直连</string>
+    <string name="no_connection_methods_available">此设备上没有可用的连接方式</string>
+    <string name="multiplayer_role_title">联机角色</string>
+    <string name="multiplayer_role_host">主机</string>
+    <string name="multiplayer_role_join">加入</string>
+    <string name="multiplayer_connection_method_title">连接方式</string>
+    <string name="multiplayer_discovered_peers_title">可用会话</string>
+    <string name="multiplayer_searching">正在搜索…</string>
+    <string name="multiplayer_connecting">正在连接…</string>
+    <string name="multiplayer_starting">正在启动会话…</string>
+    <string name="multiplayer_discovering">正在发现设备…</string>
+    <string name="multiplayer_connected">已连接</string>
+    <string name="multiplayer_error_connection_failed">连接失败</string>
+    <string name="multiplayer_error_discovery_failed">搜索失败</string>
+    <string name="multiplayer_error_lan_init_failed">局域网会话初始化失败</string>
+    <string name="multiplayer_error_permission_denied">未授予所需权限</string>
+
+    <string-array name="dsi_sd_card_size_options">
+        <item>自动</item>
+        <item>256 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
+
+    <string-array name="button_skin_options">
+        <item>默认</item>
+        <item>经典</item>
+        <item>深色</item>
+        <item>霓虹</item>
+        <item>自定义</item>
+    </string-array>
+
+    <string-array name="rewind_window_position_options">
+        <item>顶部</item>
+        <item>底部</item>
     </string-array>
 </resources>
