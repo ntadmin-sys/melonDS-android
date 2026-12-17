@@ -25,16 +25,18 @@ class DsiSdCardFolderSync(private val context: Context) {
                 return@withContext false
             }
 
-            val tree = DocumentFile.fromTreeUri(context, treeUri) ?: return@withContext false
-            if (localFolder.exists()) {
-                localFolder.deleteRecursively()
-            }
-            if (!localFolder.mkdirs() && !localFolder.isDirectory) {
-                return@withContext false
-            }
+            runCatching {
+                val tree = DocumentFile.fromTreeUri(context, treeUri) ?: return@runCatching false
+                if (localFolder.exists()) {
+                    localFolder.deleteRecursively()
+                }
+                if (!localFolder.mkdirs() && !localFolder.isDirectory) {
+                    return@runCatching false
+                }
 
-            copyTreeToLocal(tree, localFolder)
-            true
+                copyTreeToLocal(tree, localFolder)
+                true
+            }.getOrDefault(false)
         }
     }
 
@@ -44,9 +46,11 @@ class DsiSdCardFolderSync(private val context: Context) {
                 return@withContext false
             }
 
-            val tree = DocumentFile.fromTreeUri(context, treeUri) ?: return@withContext false
-            copyLocalToTree(tree, localFolder)
-            true
+            runCatching {
+                val tree = DocumentFile.fromTreeUri(context, treeUri) ?: return@runCatching false
+                copyLocalToTree(tree, localFolder)
+                true
+            }.getOrDefault(false)
         }
     }
 
