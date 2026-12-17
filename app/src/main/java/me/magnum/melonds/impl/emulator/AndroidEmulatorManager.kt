@@ -13,6 +13,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.MelonEmulator
+import me.magnum.melonds.MultiplayerManager
 import me.magnum.melonds.common.PermissionHandler
 import me.magnum.melonds.common.romprocessors.RomFileProcessorFactory
 import me.magnum.melonds.common.runtime.ScreenshotFrameBufferProvider
@@ -20,6 +21,7 @@ import me.magnum.melonds.domain.model.Cheat
 import me.magnum.melonds.domain.model.ConsoleType
 import me.magnum.melonds.domain.model.EmulatorConfiguration
 import me.magnum.melonds.domain.model.MicSource
+import me.magnum.melonds.domain.model.MultiplayerMode
 import me.magnum.melonds.domain.model.emulator.EmulatorEvent
 import me.magnum.melonds.domain.model.emulator.FirmwareLaunchResult
 import me.magnum.melonds.domain.model.emulator.RomLaunchResult
@@ -132,6 +134,7 @@ class AndroidEmulatorManager(
                 messageQueue.start()
                 MelonEmulator.setupCheats(cheats.toTypedArray())
                 MelonEmulator.startEmulation()
+                verifyMultiplayerSession(emulatorConfiguration)
 
                 RomLaunchResult.LaunchSuccessful(loadResult != MelonEmulator.LoadResult.SUCCESS_GBA_FAILED)
             }
@@ -264,6 +267,17 @@ class AndroidEmulatorManager(
             folderSyncScope.launch {
                 dsiSdCardFolderSync.exportFolder(folderUri)
             }
+        }
+    }
+
+    private fun verifyMultiplayerSession(configuration: EmulatorConfiguration) {
+        val mode = configuration.multiplayerConfiguration.mode
+        val sessionState = MultiplayerManager.getSessionState()
+        when {
+            mode == MultiplayerMode.LAN_HOST && sessionState != MultiplayerManager.SessionState.HOST ->
+                _emulatorEvents.tryEmit(EmulatorEvent.MultiplayerConnectionFailed(isHost = true))
+            mode == MultiplayerMode.LAN_CLIENT && sessionState != MultiplayerManager.SessionState.CLIENT ->
+                _emulatorEvents.tryEmit(EmulatorEvent.MultiplayerConnectionFailed(isHost = false))
         }
     }
 

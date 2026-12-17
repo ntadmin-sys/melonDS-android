@@ -104,10 +104,19 @@ Java_me_magnum_melonds_MultiplayerManager_nativeGetDiscoveredSessions(JNIEnv* en
     return result;
 }
 
+JNIEXPORT jint JNICALL
+Java_me_magnum_melonds_MultiplayerManager_nativeGetSessionState(JNIEnv* env, jobject thiz)
+{
+    LAN* lan = getLanInterface();
+    if (lan == nullptr || !lan->IsActive())
+        return 0;
+
+    return lan->IsSessionHost() ? 1 : 2;
+}
+
 JNIEXPORT void JNICALL
 Java_me_magnum_melonds_MultiplayerManager_nativeStopDiscovery(JNIEnv* env, jobject thiz)
-{
-    if (discoveryLan == nullptr)
+{    if (discoveryLan == nullptr)
         return;
 
     LAN* currentLan = getLanInterface();

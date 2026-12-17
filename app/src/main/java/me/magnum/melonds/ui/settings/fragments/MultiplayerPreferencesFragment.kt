@@ -114,7 +114,9 @@ class MultiplayerPreferencesFragment : BasePreferenceFragment(), PreferenceFragm
                         }
                         delay(300)
                     }
-                    discoveredSessions.values.sortedBy { it.name }
+                    discoveredSessions.values
+                        .filter { it.maxPlayers <= 0 || it.players < it.maxPlayers }
+                        .sortedBy { it.name }
                 } finally {
                     MultiplayerManager.stopDiscovery()
                 }

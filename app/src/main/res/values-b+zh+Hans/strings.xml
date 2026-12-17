@@ -233,6 +233,8 @@
     <string name="multiplayer_no_sessions_hint">请确认另一台设备已选择「局域网 – 创建会话」并已进入游戏，且两台设备连接同一个 Wi-Fi。部分路由器会阻止设备间通信（AP 隔离）。</string>
     <string name="multiplayer_scan_sessions">扫描联机会话</string>
     <string name="multiplayer_scan_sessions_summary">在局域网中搜索可加入的会话</string>
+    <string name="multiplayer_host_failed">无法创建联机会话，所需端口可能已被其他应用占用。</string>
+    <string name="multiplayer_join_failed">无法加入联机会话。请确认主机已进入游戏，且两台设备在同一网络中。</string>
     <string name="multiplayer_scanning">正在搜索会话…</string>
     <string name="multiplayer_no_sessions_found">未找到会话</string>
     <string name="multiplayer_host_address">主机地址</string>

@@ -658,6 +658,12 @@ class EmulatorViewModel @Inject constructor(
                 when (it) {
                     is EmulatorEvent.RumbleStart -> _rumbleEvent.tryEmit(RumbleEvent.RumbleStart(it.duration))
                     EmulatorEvent.RumbleStop -> _rumbleEvent.tryEmit(RumbleEvent.RumbleStop)
+                    is EmulatorEvent.MultiplayerConnectionFailed -> {
+                        _toastEvent.tryEmit(
+                            if (it.isHost) ToastEvent.MultiplayerHostFailed
+                            else ToastEvent.MultiplayerJoinFailed
+                        )
+                    }
                     is EmulatorEvent.Stop -> {
                         when (it.reason) {
                             EmulatorEvent.Stop.Reason.GBAModeNotSupported -> _toastEvent.tryEmit(ToastEvent.GbaModeNotSupported)

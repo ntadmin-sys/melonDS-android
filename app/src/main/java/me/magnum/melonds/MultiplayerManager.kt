@@ -15,6 +15,12 @@ import android.net.wifi.WifiManager
  * silently dropped by the Wi-Fi chipset on most devices.
  */
 object MultiplayerManager {
+    enum class SessionState {
+        INACTIVE,
+        HOST,
+        CLIENT,
+    }
+
     data class Session(
         val name: String,
         val hostAddress: String,
@@ -24,6 +30,7 @@ object MultiplayerManager {
 
     external fun nativeStartDiscovery(): Boolean
     external fun nativeGetDiscoveredSessions(): Array<String>
+    external fun nativeGetSessionState(): Int
     external fun nativeStopDiscovery()
 
     private var multicastLock: WifiManager.MulticastLock? = null
@@ -43,6 +50,14 @@ object MultiplayerManager {
     fun stopDiscovery() {
         nativeStopDiscovery()
         releaseMulticastLock()
+    }
+
+    fun getSessionState(): SessionState {
+        return when (nativeGetSessionState()) {
+            1 -> SessionState.HOST
+            2 -> SessionState.CLIENT
+            else -> SessionState.INACTIVE
+        }
     }
 
     /**

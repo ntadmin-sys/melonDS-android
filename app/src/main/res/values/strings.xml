@@ -240,6 +240,8 @@
     <string name="multiplayer_no_sessions_hint">Make sure the other device selected \"LAN – host\", has already started a game, and both devices are on the same Wi-Fi network. Some routers block device-to-device traffic (AP isolation).</string>
     <string name="multiplayer_scan_sessions">Scan for sessions</string>
     <string name="multiplayer_scan_sessions_summary">Search for sessions on the local network</string>
+    <string name="multiplayer_host_failed">Could not create the multiplayer session. Another app may be using the required ports.</string>
+    <string name="multiplayer_join_failed">Could not join the multiplayer session. Make sure the host has already started a game and both devices are on the same network.</string>
     <string name="multiplayer_scanning">Searching for sessions\u2026</string>
     <string name="multiplayer_no_sessions_found">No sessions found</string>
     <string name="multiplayer_host_address">Host address</string>

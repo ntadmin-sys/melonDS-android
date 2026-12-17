@@ -481,6 +481,8 @@ class EmulatorActivity : AppCompatActivity() {
                         ToastEvent.CannotSaveStateWhenRunningFirmware -> R.string.save_states_not_supported to Toast.LENGTH_LONG
                         ToastEvent.CannotSwitchRetroAchievementsMode -> R.string.retro_achievements_relaunch_to_apply_settings to Toast.LENGTH_LONG
                         ToastEvent.GbaModeNotSupported -> R.string.emulator_stop_gba_mode_unsupported to Toast.LENGTH_SHORT
+                        ToastEvent.MultiplayerHostFailed -> R.string.multiplayer_host_failed to Toast.LENGTH_LONG
+                        ToastEvent.MultiplayerJoinFailed -> R.string.multiplayer_join_failed to Toast.LENGTH_LONG
                         ToastEvent.InternalError -> R.string.emulator_stop_internal_error to Toast.LENGTH_LONG
                     }
 

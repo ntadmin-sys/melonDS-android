@@ -14,5 +14,7 @@ sealed class ToastEvent {
     data object CannotLoadStateWhenRunningFirmware : ToastEvent()
     data object CannotSwitchRetroAchievementsMode : ToastEvent()
     data object GbaModeNotSupported : ToastEvent()
+    data object MultiplayerHostFailed : ToastEvent()
+    data object MultiplayerJoinFailed : ToastEvent()
     data object InternalError : ToastEvent()
 }
