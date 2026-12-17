@@ -462,5 +462,167 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "    gl_FragColor = vec4(getTexel(uv).bgr, alpha);\n" +
                     "}"
         )
+
+        // Super Eagle shader
+        //
+        // Blends neighboring pixels when an edge is detected, which results in
+        // smoother diagonal lines while preserving crisp horizontal/vertical edges.
+        // Based on the Super Eagle filter from other emulators.
+        val SuperEagleShader = ShaderProgramSource(
+            TextureFiltering.NEAREST,
+            DEFAULT_VERT_SHADER,
+            "#ifdef GL_FRAGMENT_PRECISION_HIGH\n" +
+                    "precision highp float;\n" +
+                    "#else\n" +
+                    "precision mediump float;\n" +
+                    "#endif\n" +
+                    "uniform sampler2D tex;\n" +
+                    "varying vec2 uv;\n" +
+                    "varying float alpha;\n" +
+                    "" +
+                    "void main() {\n" +
+                    "    vec2 ps = 1.0 / vec2($TEXTURE_WIDTH, $TEXTURE_HEIGHT);\n" +
+                    "" +
+                    "    vec3 c  = texture2D(tex, uv).bgr;\n" +
+                    "    vec3 n  = texture2D(tex, uv + vec2(0.0, -ps.y)).bgr;\n" +
+                    "    vec3 s  = texture2D(tex, uv + vec2(0.0,  ps.y)).bgr;\n" +
+                    "    vec3 w  = texture2D(tex, uv + vec2(-ps.x, 0.0)).bgr;\n" +
+                    "    vec3 e  = texture2D(tex, uv + vec2( ps.x, 0.0)).bgr;\n" +
+                    "    vec3 nw = texture2D(tex, uv + vec2(-ps.x, -ps.y)).bgr;\n" +
+                    "    vec3 ne = texture2D(tex, uv + vec2( ps.x, -ps.y)).bgr;\n" +
+                    "    vec3 sw = texture2D(tex, uv + vec2(-ps.x,  ps.y)).bgr;\n" +
+                    "    vec3 se = texture2D(tex, uv + vec2( ps.x,  ps.y)).bgr;\n" +
+                    "" +
+                    "    vec3 dt = vec3(1.0, 1.0, 1.0);\n" +
+                    "    float edgeThreshold = 0.05;\n" +
+                    "" +
+                    "    float d1 = dot(abs(n - s), dt);\n" +
+                    "    float d2 = dot(abs(w - e), dt);\n" +
+                    "    float d3 = dot(abs(nw - se), dt);\n" +
+                    "    float d4 = dot(abs(ne - sw), dt);\n" +
+                    "" +
+                    "    vec3 result = c;\n" +
+                    "    if (d1 < edgeThreshold && d2 >= edgeThreshold)\n" +
+                    "        result = mix(result, (n + s) * 0.5, 0.5);\n" +
+                    "    else if (d2 < edgeThreshold && d1 >= edgeThreshold)\n" +
+                    "        result = mix(result, (w + e) * 0.5, 0.5);\n" +
+                    "" +
+                    "    if (d3 < edgeThreshold && d4 >= edgeThreshold)\n" +
+                    "        result = mix(result, (nw + se) * 0.5, 0.35);\n" +
+                    "    else if (d4 < edgeThreshold && d3 >= edgeThreshold)\n" +
+                    "        result = mix(result, (ne + sw) * 0.5, 0.35);\n" +
+                    "" +
+                    "    gl_FragColor = vec4(result, alpha);\n" +
+                    "}"
+        )
+
+        // FXAA (Fast Approximate Anti-Aliasing)
+        //
+        // Based on the FXAA algorithm by Timothy Lottes.
+        val FxaaShader = ShaderProgramSource(
+            TextureFiltering.LINEAR,
+            DEFAULT_VERT_SHADER,
+            "#ifdef GL_FRAGMENT_PRECISION_HIGH\n" +
+                    "precision highp float;\n" +
+                    "#else\n" +
+                    "precision mediump float;\n" +
+                    "#endif\n" +
+                    "uniform sampler2D tex;\n" +
+                    "varying vec2 uv;\n" +
+                    "varying float alpha;\n" +
+                    "" +
+                    "void main() {\n" +
+                    "    vec2 texel = 1.0 / vec2($TEXTURE_WIDTH, $TEXTURE_HEIGHT);\n" +
+                    "" +
+                    "    vec3 rgbM  = texture2D(tex, uv).bgr;\n" +
+                    "    vec3 rgbNW = texture2D(tex, uv + vec2(-1.0, -1.0) * texel).bgr;\n" +
+                    "    vec3 rgbNE = texture2D(tex, uv + vec2( 1.0, -1.0) * texel).bgr;\n" +
+                    "    vec3 rgbSW = texture2D(tex, uv + vec2(-1.0,  1.0) * texel).bgr;\n" +
+                    "    vec3 rgbSE = texture2D(tex, uv + vec2( 1.0,  1.0) * texel).bgr;\n" +
+                    "" +
+                    "    vec3 lumaWeights = vec3(0.299, 0.587, 0.114);\n" +
+                    "    float lumaM  = dot(rgbM,  lumaWeights);\n" +
+                    "    float lumaNW = dot(rgbNW, lumaWeights);\n" +
+                    "    float lumaNE = dot(rgbNE, lumaWeights);\n" +
+                    "    float lumaSW = dot(rgbSW, lumaWeights);\n" +
+                    "    float lumaSE = dot(rgbSE, lumaWeights);\n" +
+                    "" +
+                    "    float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));\n" +
+                    "    float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));\n" +
+                    "" +
+                    "    vec2 dir = vec2(-((lumaNW + lumaNE) - (lumaSW + lumaSE)),\n" +
+                    "                     ((lumaNW + lumaSW) - (lumaNE + lumaSE)));\n" +
+                    "" +
+                    "    float dirReduce = max((lumaNW + lumaNE + lumaSW + lumaSE) * (0.25 * 0.125), 1.0 / 128.0);\n" +
+                    "    float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);\n" +
+                    "    dir = clamp(dir * rcpDirMin, vec2(-8.0), vec2(8.0)) * texel;\n" +
+                    "" +
+                    "    vec3 rgbA = 0.5 * (texture2D(tex, uv + dir * (1.0 / 3.0 - 0.5)).bgr +\n" +
+                    "                       texture2D(tex, uv + dir * (2.0 / 3.0 - 0.5)).bgr);\n" +
+                    "    vec3 rgbB = rgbA * 0.5 + 0.25 * (texture2D(tex, uv + dir * -0.5).bgr +\n" +
+                    "                                     texture2D(tex, uv + dir *  0.5).bgr);\n" +
+                    "" +
+                    "    float lumaB = dot(rgbB, lumaWeights);\n" +
+                    "    if (lumaB < lumaMin || lumaB > lumaMax)\n" +
+                    "        gl_FragColor = vec4(rgbA, alpha);\n" +
+                    "    else\n" +
+                    "        gl_FragColor = vec4(rgbB, alpha);\n" +
+                    "}"
+        )
+
+        // CRT shader
+        //
+        // Emulates the scanlines and the aperture grille of a CRT display.
+        val CrtShader = ShaderProgramSource(
+            TextureFiltering.LINEAR,
+            DEFAULT_VERT_SHADER,
+            "#ifdef GL_FRAGMENT_PRECISION_HIGH\n" +
+                    "precision highp float;\n" +
+                    "#else\n" +
+                    "precision mediump float;\n" +
+                    "#endif\n" +
+                    "uniform sampler2D tex;\n" +
+                    "varying vec2 uv;\n" +
+                    "varying float alpha;\n" +
+                    "" +
+                    "void main() {\n" +
+                    "    vec2 resolution = vec2($TEXTURE_WIDTH, $TEXTURE_HEIGHT);\n" +
+                    "    vec2 coord = uv * resolution;\n" +
+                    "" +
+                    "    float scanline = 0.85 + 0.15 * sin(coord.y * 3.14159265);\n" +
+                    "    float grille = 0.90 + 0.10 * sin(coord.x * 3.14159265 * 2.0 / 3.0);\n" +
+                    "" +
+                    "    vec3 color = texture2D(tex, uv).bgr;\n" +
+                    "    gl_FragColor = vec4(color * scanline * grille, alpha);\n" +
+                    "}"
+        )
+
+        // Dot matrix shader
+        //
+        // Darkens the border of each pixel to emulate the gaps between the pixels
+        // of a DS LCD panel.
+        val DotMatrixShader = ShaderProgramSource(
+            TextureFiltering.NEAREST,
+            DEFAULT_VERT_SHADER,
+            "#ifdef GL_FRAGMENT_PRECISION_HIGH\n" +
+                    "precision highp float;\n" +
+                    "#else\n" +
+                    "precision mediump float;\n" +
+                    "#endif\n" +
+                    "uniform sampler2D tex;\n" +
+                    "varying vec2 uv;\n" +
+                    "varying float alpha;\n" +
+                    "" +
+                    "void main() {\n" +
+                    "    vec3 color = texture2D(tex, uv).bgr;\n" +
+                    "    vec2 pixel = fract(uv * vec2($TEXTURE_WIDTH, $TEXTURE_HEIGHT));\n" +
+                    "" +
+                    "    float dx = smoothstep(0.0, 0.15, pixel.x) * (1.0 - smoothstep(0.85, 1.0, pixel.x));\n" +
+                    "    float dy = smoothstep(0.0, 0.15, pixel.y) * (1.0 - smoothstep(0.85, 1.0, pixel.y));\n" +
+                    "    float mask = 0.55 + 0.45 * dx * dy;\n" +
+                    "" +
+                    "    gl_FragColor = vec4(color * mask, alpha);\n" +
+                    "}"
+        )
     }
 }

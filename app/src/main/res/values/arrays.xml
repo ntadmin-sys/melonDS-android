@@ -54,6 +54,35 @@
         <item>hq4x</item>
         <item>quilez</item>
         <item>lcd</item>
+        <item>scanlines</item>
+        <item>super_eagle</item>
+        <item>fxaa</item>
+        <item>crt</item>
+        <item>dot_matrix</item>
+    </string-array>
+
+    <string-array name="multiplayer_mode_values">
+        <item>disabled</item>
+        <item>local</item>
+        <item>lan_host</item>
+        <item>lan_client</item>
+    </string-array>
+
+    <string-array name="dsi_sd_card_size_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+
+    <string-array name="button_skin_values">
+        <item>default</item>
+        <item>classic</item>
+        <item>dark</item>
+        <item>neon</item>
+        <item>custom</item>
     </string-array>
 
     <string-array name="dsi_camera_source_values">

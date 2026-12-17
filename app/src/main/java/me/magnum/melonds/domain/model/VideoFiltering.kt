@@ -8,5 +8,9 @@ enum class VideoFiltering {
     HQ4X,
     QUILEZ,
     LCD,
-    SCANLINES
+    SCANLINES,
+    SUPER_EAGLE,
+    FXAA,
+    CRT,
+    DOT_MATRIX
 }

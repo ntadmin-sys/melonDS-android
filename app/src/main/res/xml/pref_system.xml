@@ -15,6 +15,45 @@
             app:iconSpaceReserved="false"
             android:fragment="me.magnum.melonds.ui.settings.fragments.CustomFirmwarePreferencesFragment" />
 
+    <PreferenceCategory
+            android:title="@string/dsi_sd_card"
+            app:iconSpaceReserved="false">
+
+        <SwitchPreference
+                android:key="dsi_sd_card_enabled"
+                android:title="@string/dsi_sd_card_enabled"
+                android:summary="@string/dsi_sd_card_enabled_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
+
+        <me.magnum.melonds.ui.settings.preferences.StoragePickerPreference
+                android:key="dsi_sd_card_image"
+                android:title="@string/dsi_sd_card_image"
+                android:summary="@string/dsi_sd_card_image_summary"
+                android:dependency="dsi_sd_card_enabled"
+                app:iconSpaceReserved="false"
+                app:type="file"
+                app:permissions="read_write"
+                app:persistPermissions="true" />
+
+        <ListPreference
+                android:key="dsi_sd_card_size"
+                android:title="@string/dsi_sd_card_size"
+                android:summary="%s"
+                android:dependency="dsi_sd_card_enabled"
+                app:iconSpaceReserved="false"
+                android:entries="@array/dsi_sd_card_size_options"
+                android:entryValues="@array/dsi_sd_card_size_values"
+                android:defaultValue="2" />
+
+        <SwitchPreference
+                android:key="dsi_sd_card_read_only"
+                android:title="@string/dsi_sd_card_read_only"
+                android:dependency="dsi_sd_card_enabled"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
+    </PreferenceCategory>
+
     <SwitchPreference
             android:key="enable_jit"
             android:title="@string/enable_jit"

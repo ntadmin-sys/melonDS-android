@@ -32,6 +32,12 @@
             android:fragment="me.magnum.melonds.ui.settings.fragments.VideoPreferencesFragment" />
 
     <Preference
+            android:title="@string/category_multiplayer"
+            android:summary="@string/category_multiplayer_summary"
+            app:icon="@drawable/ic_input"
+            android:fragment="me.magnum.melonds.ui.settings.fragments.MultiplayerPreferencesFragment" />
+
+    <Preference
             android:title="@string/category_audio"
             android:summary="@string/category_audio_summary"
             app:icon="@drawable/ic_audio"

@@ -17,7 +17,9 @@ import me.magnum.melonds.R
 import me.magnum.melonds.common.DirectoryAccessValidator
 import me.magnum.melonds.common.UriPermissionManager
 import me.magnum.melonds.impl.SettingsBackupManager
+import me.magnum.melonds.ui.settings.PreferenceFragmentHelper
 import me.magnum.melonds.ui.settings.PreferenceFragmentTitleProvider
+import me.magnum.melonds.ui.settings.preferences.StoragePickerPreference
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -26,6 +28,8 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
     @Inject lateinit var uriPermissionManager: UriPermissionManager
     @Inject lateinit var directoryAccessValidator: DirectoryAccessValidator
     @Inject lateinit var settingsBackupManager: SettingsBackupManager
+
+    private val helper by lazy { PreferenceFragmentHelper(this, uriPermissionManager, directoryAccessValidator) }
 
     private val backupInternalLayoutLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -138,6 +142,10 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
         findPreference<Preference>("restore_external_layout")?.setOnPreferenceClickListener {
             restoreExternalLayoutLauncher.launch(null)
             true
+        }
+
+        findPreference<StoragePickerPreference>("dsi_sd_card_image")?.let {
+            helper.setupStoragePickerPreference(it)
         }
     }
 }

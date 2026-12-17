@@ -49,4 +49,30 @@
             app:iconSpaceReserved="false"
             android:defaultValue="50"
             android:max="100" />
+
+    <ListPreference
+            android:key="button_skin"
+            android:title="@string/button_skin"
+            android:summary="%s"
+            app:iconSpaceReserved="false"
+            android:entries="@array/button_skin_options"
+            android:entryValues="@array/button_skin_values"
+            android:defaultValue="default" />
+
+    <me.magnum.melonds.ui.settings.preferences.StoragePickerPreference
+            android:key="button_skin_directory"
+            android:title="@string/button_skin_directory"
+            android:summary="@string/button_skin_directory_summary"
+            app:iconSpaceReserved="false"
+            app:type="directory"
+            app:permissions="read"
+            app:persistPermissions="true" />
+
+    <SeekBarPreference
+            android:key="button_skin_opacity"
+            android:title="@string/button_skin_opacity"
+            app:iconSpaceReserved="false"
+            android:defaultValue="100"
+            app:min="10"
+            android:max="100" />
 </PreferenceScreen>

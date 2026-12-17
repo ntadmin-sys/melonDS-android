@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ListPreference
+            android:key="multiplayer_mode"
+            android:title="@string/multiplayer_mode"
+            android:summary="%s"
+            app:iconSpaceReserved="false"
+            android:entries="@array/multiplayer_mode_options"
+            android:entryValues="@array/multiplayer_mode_values"
+            android:defaultValue="disabled" />
+
+    <EditTextPreference
+            android:key="multiplayer_player_name"
+            android:title="@string/multiplayer_player_name"
+            android:dialogTitle="@string/multiplayer_player_name"
+            app:iconSpaceReserved="false"
+            android:defaultValue="Player" />
+
+    <SeekBarPreference
+            android:key="multiplayer_max_players"
+            android:title="@string/multiplayer_max_players"
+            app:iconSpaceReserved="false"
+            android:defaultValue="4"
+            app:min="2"
+            android:max="16" />
+
+    <Preference
+            android:key="multiplayer_scan_sessions"
+            android:title="@string/multiplayer_scan_sessions"
+            android:summary="@string/multiplayer_scan_sessions_summary"
+            app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+            android:key="multiplayer_host_address"
+            android:title="@string/multiplayer_host_address"
+            android:dialogTitle="@string/multiplayer_host_address"
+            app:iconSpaceReserved="false"
+            android:defaultValue="" />
+
+</PreferenceScreen>

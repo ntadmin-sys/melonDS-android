@@ -7,11 +7,11 @@ Android port of [melonDS](https://melonds.kuribo64.net/), a DS and DSi emulator.
 |---|---|---|---|
 |![Screenshot 1](./.github/images/screenshot_mobile0.png)|![Screenshot 2](./.github/images/screenshot_mobile1.png)|![Screenshot 3](./.github/images/screenshot_mobile2.png)|![Screenshot 4](./.github/images/screenshot_mobile3.png)|
 
-# Missing Features
-*  Local Multiplayer
-*  DSi SD card support
-*  Customizable button skins
-*  More display filters
+# Additional Features
+*  Local multiplayer with LAN host/join sessions and same-process local link support
+*  DSi SD card support with configurable FAT image size and read-only mode
+*  Customizable button skins with built-in styles, custom images and opacity control
+*  Additional display filters: Scanlines, Super Eagle, FXAA, CRT and Dot matrix
 
 # Performance
 Performance is solid on 64 bit devices with thread rendering and JIT enabled, and should run at full speed on flagship devices. Performance on older devices, specially

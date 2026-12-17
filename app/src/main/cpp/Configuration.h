@@ -48,6 +48,14 @@ struct SdCardSettings
     char* folderPath;
 };
 
+struct MultiplayerSettings
+{
+    int mode; // 0 = disabled, 1 = local (same process), 2 = LAN host, 3 = LAN client
+    char* playerName;
+    char* hostAddress;
+    int maxPlayers;
+};
+
 typedef struct
 {
     char username[11];
@@ -84,6 +92,7 @@ typedef struct
     std::unique_ptr<RenderSettings> renderSettings;
     SdCardSettings dsiSdCardSettings;
     SdCardSettings dldiSdCardSettings;
+    MultiplayerSettings multiplayerSettings;
     Renderer renderer;
 } EmulatorConfiguration;
 

@@ -14,10 +14,21 @@ class ToggleableSingleButtonLayoutComponentViewBuilder(private val layoutCompone
             val drawables = getToggleableImageViewDrawables()
             enabledDrawable = drawables.first
             disabledDrawable = drawables.second
+            skinName = getSkinName()
+            setToggleState(true)
         }
     }
 
     override fun getAspectRatio() = 1f
+
+    private fun getSkinName(): String {
+        return when (layoutComponent) {
+            LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> "button_fast_forward"
+            LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> "button_microphone"
+            LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT -> "button_touch"
+            else -> "button"
+        }
+    }
 
     private fun getToggleableImageViewDrawables(): Pair<Int?, Int?> {
         return when (layoutComponent) {

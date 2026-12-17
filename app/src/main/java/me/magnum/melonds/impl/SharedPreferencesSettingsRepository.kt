@@ -32,11 +32,14 @@ import me.magnum.melonds.domain.model.AudioInterpolation
 import me.magnum.melonds.domain.model.AudioLatency
 import me.magnum.melonds.domain.model.ConsoleType
 import me.magnum.melonds.domain.model.ControllerConfiguration
+import me.magnum.melonds.domain.model.DsiSdCardConfiguration
 import me.magnum.melonds.domain.model.EmulatorConfiguration
 import me.magnum.melonds.domain.model.FirmwareConfiguration
 import me.magnum.melonds.domain.model.FpsCounterPosition
 import me.magnum.melonds.domain.model.MacAddress
 import me.magnum.melonds.domain.model.MicSource
+import me.magnum.melonds.domain.model.MultiplayerConfiguration
+import me.magnum.melonds.domain.model.MultiplayerMode
 import me.magnum.melonds.domain.model.RendererConfiguration
 import me.magnum.melonds.domain.model.rewind.RewindWindowPosition
 import me.magnum.melonds.domain.model.RomIconFiltering
@@ -171,6 +174,28 @@ class SharedPreferencesSettingsRepository(
             micSource = getMicSource(),
             firmwareConfiguration = getFirmwareConfiguration(),
             rendererConfiguration = renderConfigurationFlow.first(),
+            multiplayerConfiguration = getMultiplayerConfiguration(),
+            dsiSdCardConfiguration = getDsiSdCardConfiguration(),
+        )
+    }
+
+    private fun getMultiplayerConfiguration(): MultiplayerConfiguration {
+        val mode = enumValueOfIgnoreCase<MultiplayerMode>(preferences.getString("multiplayer_mode", "disabled")!!)
+        return MultiplayerConfiguration(
+            mode = mode,
+            playerName = preferences.getString("multiplayer_player_name", "Player")!!.ifBlank { "Player" },
+            hostAddress = preferences.getString("multiplayer_host_address", "")!!,
+            maxPlayers = preferences.getInt("multiplayer_max_players", 4).coerceIn(2, 16),
+        )
+    }
+
+    private fun getDsiSdCardConfiguration(): DsiSdCardConfiguration {
+        val imageUri = preferences.getStringSet("dsi_sd_card_image", null)?.firstOrNull()?.toUri()
+        return DsiSdCardConfiguration(
+            enabled = preferences.getBoolean("dsi_sd_card_enabled", false),
+            imageUri = imageUri,
+            sizeIndex = (preferences.getString("dsi_sd_card_size", "2")!!.toIntOrNull() ?: 2).coerceIn(0, DsiSdCardConfiguration.SIZE_OPTIONS_MB.size - 1),
+            readOnly = preferences.getBoolean("dsi_sd_card_read_only", false),
         )
     }
 

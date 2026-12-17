@@ -20,6 +20,7 @@
 #include "RewindManager.h"
 #include "ROMManager.h"
 #include "MPInterface.h"
+#include "net/LAN.h"
 #include "AndroidCameraHandler.h"
 #include "renderer/ScreenshotRenderer.h"
 #include "renderer/FrameQueue.h"
@@ -196,8 +197,47 @@ namespace MelonDSAndroid
             instance->updateMotionData(ax, ay, az, rx, ry, rz);
     }
 
+    /**
+     * Configures the local multiplayer interface based on the current configuration.
+     *
+     * The DS local wireless mode is emulated by melonDS, which exchanges packets between
+     * emulator instances. Depending on the configured mode, instances are connected within
+     * this process (local) or across devices on the same network (LAN).
+     */
+    void setupMultiplayer() {
+        if (!currentConfiguration) {
+            MPInterface::Set(MPInterface_Dummy);
+            return;
+        }
+
+        const auto& settings = currentConfiguration->multiplayerSettings;
+        switch (settings.mode) {
+            case 1:
+                MPInterface::Set(MPInterface_Local);
+                break;
+            case 2: {
+                MPInterface::Set(MPInterface_LAN);
+                auto& lan = static_cast<LAN&>(MPInterface::Get());
+                if (!lan.StartHost(settings.playerName, settings.maxPlayers))
+                    Platform::Log(Platform::LogLevel::Warn, "Failed to start local multiplayer session as host\n");
+                break;
+            }
+            case 3: {
+                MPInterface::Set(MPInterface_LAN);
+                auto& lan = static_cast<LAN&>(MPInterface::Get());
+                if (!lan.StartClient(settings.playerName, settings.hostAddress))
+                    Platform::Log(Platform::LogLevel::Warn, "Failed to join local multiplayer session\n");
+                break;
+            }
+            default:
+                MPInterface::Set(MPInterface_Dummy);
+                break;
+        }
+    }
+
     void start()
     {
+        setupMultiplayer();
         startAudio();
         setupOpenGlContext();
 
@@ -366,12 +406,14 @@ namespace MelonDSAndroid
     void stop()
     {
         instance->stop();
+        MPInterface::Set(MPInterface_Dummy);
         cleanupOpenGlContext();
     }
 
     void cleanup()
     {
         cleanupAudio();
+        MPInterface::Set(MPInterface_Dummy);
 
         instance = nullptr;
         eventMessenger = nullptr;

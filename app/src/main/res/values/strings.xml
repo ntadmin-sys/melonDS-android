@@ -230,6 +230,29 @@
     <string name="threaded_rendering_summary">Improves performance on 3D games when enabled but may cause graphical glitches.</string>
     <string name="category_video">Video</string>
     <string name="category_video_summary">Filter, threaded rendering, FPS counter</string>
+    <string name="category_multiplayer">Local multiplayer</string>
+    <string name="category_multiplayer_summary">Host or join local wireless sessions</string>
+    <string name="multiplayer_mode">Mode</string>
+    <string name="multiplayer_player_name">Player name</string>
+    <string name="multiplayer_max_players">Maximum players</string>
+    <string name="multiplayer_scan_sessions">Scan for sessions</string>
+    <string name="multiplayer_scan_sessions_summary">Search for sessions on the local network</string>
+    <string name="multiplayer_scanning">Searching for sessions\u2026</string>
+    <string name="multiplayer_no_sessions_found">No sessions found</string>
+    <string name="multiplayer_host_address">Host address</string>
+    <string name="multiplayer_session_entry">%1$s (%2$d/%3$d players)</string>
+    <string name="dsi_sd_card">DSi SD card</string>
+    <string name="dsi_sd_card_enabled">Enable SD card</string>
+    <string name="dsi_sd_card_enabled_summary">Expose an SD card to DSi software</string>
+    <string name="dsi_sd_card_image">SD card image</string>
+    <string name="dsi_sd_card_image_summary">Leave unset to create an image in the app\'s internal storage</string>
+    <string name="dsi_sd_card_size">SD card size</string>
+    <string name="dsi_sd_card_read_only">Read-only SD card</string>
+    <string name="button_skin">Button skin</string>
+    <string name="button_skin_summary">Customize the appearance of the on-screen buttons</string>
+    <string name="button_skin_directory">Custom skin directory</string>
+    <string name="button_skin_directory_summary">Images are loaded from this directory when the custom skin is selected</string>
+    <string name="button_skin_opacity">Button opacity</string>
     <string name="filter">Filter</string>
     <string name="internal_resolution">Internal resolution</string>
     <string name="renderer">Renderer</string>
@@ -561,6 +584,35 @@
         <item>HQ4X</item>
         <item>Quilez</item>
         <item>LCD</item>
+        <item>Scanlines</item>
+        <item>Super Eagle</item>
+        <item>FXAA</item>
+        <item>CRT</item>
+        <item>Dot matrix</item>
+    </string-array>
+
+    <string-array name="multiplayer_mode_options">
+        <item>Disabled</item>
+        <item>Local (same app)</item>
+        <item>LAN \u2013 host</item>
+        <item>LAN \u2013 join</item>
+    </string-array>
+
+    <string-array name="dsi_sd_card_size_options">
+        <item>Auto</item>
+        <item>256 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
+
+    <string-array name="button_skin_options">
+        <item>Default</item>
+        <item>Classic</item>
+        <item>Dark</item>
+        <item>Neon</item>
+        <item>Custom</item>
     </string-array>
 
     <string-array name="dsi_camera_source_options">

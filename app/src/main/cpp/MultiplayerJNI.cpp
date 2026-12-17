@@ -1,0 +1,123 @@
+#include <jni.h>
+#include <cstdio>
+#include <string>
+#include <vector>
+#include "MPInterface.h"
+#include "net/LAN.h"
+
+using namespace melonDS;
+
+namespace {
+
+// Discovery is owned by this JNI bridge. Keeping track of the interface prevents
+// a late stop call from replacing the interface used by a running emulator.
+LAN* discoveryLan = nullptr;
+bool discoveryOwnsInterface = false;
+
+LAN* getLanInterface()
+{
+    if (MPInterface::GetType() != MPInterface_LAN)
+        return nullptr;
+
+    return static_cast<LAN*>(&MPInterface::Get());
+}
+
+}
+
+extern "C"
+{
+JNIEXPORT jboolean JNICALL
+Java_me_magnum_melonds_MultiplayerManager_startDiscovery(JNIEnv* env, jobject thiz)
+{
+    LAN* currentLan = getLanInterface();
+    if (discoveryLan != nullptr && discoveryLan == currentLan)
+        return JNI_TRUE;
+
+    // A previous emulator session may have replaced the interface. Do not use
+    // the old pointer in that case.
+    discoveryLan = nullptr;
+    discoveryOwnsInterface = false;
+
+    if (currentLan == nullptr) {
+        MPInterface::Set(MPInterface_LAN);
+        currentLan = getLanInterface();
+        discoveryOwnsInterface = true;
+    }
+
+    if (currentLan == nullptr) {
+        discoveryOwnsInterface = false;
+        return JNI_FALSE;
+    }
+
+    if (!currentLan->StartDiscovery()) {
+        if (discoveryOwnsInterface)
+            MPInterface::Set(MPInterface_Dummy);
+        discoveryOwnsInterface = false;
+        return JNI_FALSE;
+    }
+
+    discoveryLan = currentLan;
+    return JNI_TRUE;
+}
+
+JNIEXPORT jobjectArray JNICALL
+Java_me_magnum_melonds_MultiplayerManager_getDiscoveredSessions(JNIEnv* env, jobject thiz)
+{
+    std::vector<std::string> sessions;
+
+    LAN* lan = getLanInterface();
+    if (lan != nullptr && lan == discoveryLan) {
+        // Process pending announcements and prune stale sessions
+        lan->Process();
+
+        for (const auto& entry : lan->GetDiscoveryList()) {
+            u32 address = entry.first;
+            const LAN::DiscoveryData& data = entry.second;
+
+            char addressString[16];
+            snprintf(addressString, sizeof(addressString), "%u.%u.%u.%u",
+                     (address >> 24) & 0xFF,
+                     (address >> 16) & 0xFF,
+                     (address >> 8) & 0xFF,
+                     address & 0xFF);
+
+            std::string session = std::string(data.SessionName);
+            session += "|";
+            session += addressString;
+            session += "|";
+            session += std::to_string(static_cast<int>(data.NumPlayers));
+            session += "|";
+            session += std::to_string(static_cast<int>(data.MaxPlayers));
+
+            sessions.push_back(session);
+        }
+    }
+
+    jclass stringClass = env->FindClass("java/lang/String");
+    jobjectArray result = env->NewObjectArray(static_cast<jsize>(sessions.size()), stringClass, nullptr);
+    for (size_t i = 0; i < sessions.size(); i++) {
+        jstring sessionString = env->NewStringUTF(sessions[i].c_str());
+        env->SetObjectArrayElement(result, static_cast<jsize>(i), sessionString);
+        env->DeleteLocalRef(sessionString);
+    }
+
+    return result;
+}
+
+JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MultiplayerManager_stopDiscovery(JNIEnv* env, jobject thiz)
+{
+    if (discoveryLan == nullptr)
+        return;
+
+    LAN* currentLan = getLanInterface();
+    if (currentLan == discoveryLan) {
+        currentLan->EndDiscovery();
+        if (discoveryOwnsInterface)
+            MPInterface::Set(MPInterface_Dummy);
+    }
+
+    discoveryLan = nullptr;
+    discoveryOwnsInterface = false;
+}
+}

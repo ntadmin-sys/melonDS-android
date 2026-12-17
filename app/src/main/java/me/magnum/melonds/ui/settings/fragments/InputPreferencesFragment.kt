@@ -2,23 +2,32 @@ package me.magnum.melonds.ui.settings.fragments
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SeekBarPreference
 import androidx.preference.SwitchPreference
 import dagger.hilt.android.AndroidEntryPoint
 import me.magnum.melonds.R
+import me.magnum.melonds.common.DirectoryAccessValidator
+import me.magnum.melonds.common.UriPermissionManager
 import me.magnum.melonds.common.vibration.TouchVibrator
 import me.magnum.melonds.ui.inputsetup.InputSetupActivity
 import me.magnum.melonds.ui.layouts.LayoutListActivity
+import me.magnum.melonds.ui.settings.PreferenceFragmentHelper
 import me.magnum.melonds.ui.settings.PreferenceFragmentTitleProvider
 import me.magnum.melonds.ui.settings.preferences.SoftwareInputBehaviourPreference
+import me.magnum.melonds.ui.settings.preferences.StoragePickerPreference
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class InputPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitleProvider {
 
     @Inject lateinit var vibrator: TouchVibrator
+    @Inject lateinit var uriPermissionManager: UriPermissionManager
+    @Inject lateinit var directoryAccessValidator: DirectoryAccessValidator
+
+    private val helper by lazy { PreferenceFragmentHelper(this, uriPermissionManager, directoryAccessValidator) }
 
     private lateinit var softInputBehaviourPreference: SoftwareInputBehaviourPreference
 
@@ -31,6 +40,8 @@ class InputPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val vibrationStrengthPreference = findPreference<SeekBarPreference>("input_touch_haptic_feedback_strength")!!
         val keyMappingPreference = findPreference<Preference>("input_key_mapping")!!
         val layoutsPreference = findPreference<Preference>("input_layouts")!!
+        val buttonSkinPreference = findPreference<ListPreference>("button_skin")!!
+        val buttonSkinDirectoryPreference = findPreference<StoragePickerPreference>("button_skin_directory")!!
 
         if (!vibrator.supportsVibration()) {
             touchVibratePreference.isVisible = false
@@ -52,6 +63,13 @@ class InputPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             startActivity(intent)
             true
         }
+
+        buttonSkinPreference.setOnPreferenceChangeListener { _, newValue ->
+            buttonSkinDirectoryPreference.isVisible = newValue == "custom"
+            true
+        }
+        buttonSkinDirectoryPreference.isVisible = buttonSkinPreference.value == "custom"
+        helper.setupStoragePickerPreference(buttonSkinDirectoryPreference)
     }
 
     override fun onResume() {

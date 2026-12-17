@@ -1,4 +1,7 @@
 #include <jni.h>
+#include <cstring>
+#include <string.h>
+#include <string>
 #include "MelonDSAndroidConfiguration.h"
 #include "renderer/Renderer.h"
 
@@ -47,6 +50,23 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
     jint micSource = env->GetIntField(micSourceEnum, env->GetFieldID(micSourceEnumClass, "sourceValue", "I"));
     jobject videoRendererEnum = env->GetObjectField(rendererConfigurationObject, env->GetFieldID(renderConfigurationClass, "renderer", "Lme/magnum/melonds/domain/model/VideoRenderer;"));
     MelonDSAndroid::Renderer videoRenderer = static_cast<MelonDSAndroid::Renderer>(env->GetIntField(videoRendererEnum, env->GetFieldID(videoRendererEnumClass, "renderer", "I")));
+    jclass multiplayerConfigurationClass = env->FindClass("me/magnum/melonds/domain/model/MultiplayerConfiguration");
+    jobject multiplayerConfigurationObject = env->GetObjectField(emulatorConfiguration, env->GetFieldID(emulatorConfigurationClass, "multiplayerConfiguration", "Lme/magnum/melonds/domain/model/MultiplayerConfiguration;"));
+    jobject multiplayerModeEnum = env->GetObjectField(multiplayerConfigurationObject, env->GetFieldID(multiplayerConfigurationClass, "mode", "Lme/magnum/melonds/domain/model/MultiplayerMode;"));
+    jint multiplayerMode = env->CallIntMethod(multiplayerModeEnum, env->GetMethodID(env->GetObjectClass(multiplayerModeEnum), "ordinal", "()I"));
+    jstring multiplayerPlayerNameString = (jstring) env->GetObjectField(multiplayerConfigurationObject, env->GetFieldID(multiplayerConfigurationClass, "playerName", "Ljava/lang/String;"));
+    jstring multiplayerHostAddressString = (jstring) env->GetObjectField(multiplayerConfigurationObject, env->GetFieldID(multiplayerConfigurationClass, "hostAddress", "Ljava/lang/String;"));
+    jint multiplayerMaxPlayers = env->GetIntField(multiplayerConfigurationObject, env->GetFieldID(multiplayerConfigurationClass, "maxPlayers", "I"));
+    jclass dsiSdCardConfigurationClass = env->FindClass("me/magnum/melonds/domain/model/DsiSdCardConfiguration");
+    jobject dsiSdCardConfigurationObject = env->GetObjectField(emulatorConfiguration, env->GetFieldID(emulatorConfigurationClass, "dsiSdCardConfiguration", "Lme/magnum/melonds/domain/model/DsiSdCardConfiguration;"));
+    jboolean dsiSdCardEnabled = env->GetBooleanField(dsiSdCardConfigurationObject, env->GetFieldID(dsiSdCardConfigurationClass, "enabled", "Z"));
+    jint dsiSdCardSizeIndex = env->GetIntField(dsiSdCardConfigurationObject, env->GetFieldID(dsiSdCardConfigurationClass, "sizeIndex", "I"));
+    jboolean dsiSdCardReadOnly = env->GetBooleanField(dsiSdCardConfigurationObject, env->GetFieldID(dsiSdCardConfigurationClass, "readOnly", "Z"));
+    jobject dsiSdCardImageUri = env->GetObjectField(dsiSdCardConfigurationObject, env->GetFieldID(dsiSdCardConfigurationClass, "imageUri", "Landroid/net/Uri;"));
+    jstring dsiSdCardImageString = dsiSdCardImageUri ? (jstring) env->CallObjectMethod(dsiSdCardImageUri, uriToStringMethod) : nullptr;
+    const char* multiplayerPlayerName = env->GetStringUTFChars(multiplayerPlayerNameString, nullptr);
+    const char* multiplayerHostAddress = env->GetStringUTFChars(multiplayerHostAddressString, nullptr);
+    const char* dsiSdCardImagePath = dsiSdCardImageUri ? env->GetStringUTFChars(dsiSdCardImageString, nullptr) : nullptr;
     jboolean isCopy = JNI_FALSE;
     jstring dsBios7String = dsBios7Uri ? (jstring) env->CallObjectMethod(dsBios7Uri, uriToStringMethod) : nullptr;
     jstring dsBios9String = dsBios9Uri ? (jstring) env->CallObjectMethod(dsBios9Uri, uriToStringMethod) : nullptr;
@@ -92,8 +112,32 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
     finalEmulatorConfiguration.rewindCaptureSpacingSeconds = rewindPeriodSeconds;
     finalEmulatorConfiguration.rewindLengthSeconds = rewindWindowSeconds;
     finalEmulatorConfiguration.renderSettings = std::move(buildRenderSettings(env, videoRenderer, rendererConfigurationObject));
-    finalEmulatorConfiguration.dsiSdCardSettings = MelonDSAndroid::SdCardSettings { .enabled = false };
+    char* multiplayerPlayerNameCopy = strdup(multiplayerPlayerName);
+    char* multiplayerHostAddressCopy = strdup(multiplayerHostAddress);
+    char* dsiSdCardPathCopy = dsiSdCardImagePath
+        ? strdup(dsiSdCardImagePath)
+        : strdup((std::string(internalDir) + "/dsi_sd_card.img").c_str());
+
+    env->ReleaseStringUTFChars(multiplayerPlayerNameString, multiplayerPlayerName);
+    env->ReleaseStringUTFChars(multiplayerHostAddressString, multiplayerHostAddress);
+    if (dsiSdCardImagePath != nullptr)
+        env->ReleaseStringUTFChars(dsiSdCardImageString, dsiSdCardImagePath);
+
+    finalEmulatorConfiguration.dsiSdCardSettings = MelonDSAndroid::SdCardSettings {
+        .enabled = (bool) dsiSdCardEnabled,
+        .imagePath = dsiSdCardPathCopy,
+        .imageSize = dsiSdCardSizeIndex,
+        .readOnly = (bool) dsiSdCardReadOnly,
+        .folderSync = false,
+        .folderPath = nullptr,
+    };
     finalEmulatorConfiguration.dldiSdCardSettings = MelonDSAndroid::SdCardSettings { .enabled = false };
+    finalEmulatorConfiguration.multiplayerSettings = MelonDSAndroid::MultiplayerSettings {
+        .mode = multiplayerMode,
+        .playerName = multiplayerPlayerNameCopy,
+        .hostAddress = multiplayerHostAddressCopy,
+        .maxPlayers = multiplayerMaxPlayers,
+    };
     finalEmulatorConfiguration.renderer = videoRenderer;
     return finalEmulatorConfiguration;
 }

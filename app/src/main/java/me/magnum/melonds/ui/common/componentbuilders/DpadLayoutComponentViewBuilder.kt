@@ -5,11 +5,12 @@ import android.view.View
 import android.widget.ImageView
 import me.magnum.melonds.R
 import me.magnum.melonds.ui.common.LayoutComponentViewBuilder
+import me.magnum.melonds.ui.common.skin.ButtonSkinManager
 
 class DpadLayoutComponentViewBuilder : LayoutComponentViewBuilder() {
     override fun build(context: Context): View {
         return ImageView(context).apply {
-            setImageResource(R.drawable.keypad)
+            ButtonSkinManager.apply(context, this, R.drawable.keypad, "dpad")
         }
     }
 
