@@ -27,7 +27,7 @@ LAN* getLanInterface()
 extern "C"
 {
 JNIEXPORT jboolean JNICALL
-Java_me_magnum_melonds_MultiplayerManager_startDiscovery(JNIEnv* env, jobject thiz)
+Java_me_magnum_melonds_MultiplayerManager_nativeStartDiscovery(JNIEnv* env, jobject thiz)
 {
     LAN* currentLan = getLanInterface();
     if (discoveryLan != nullptr && discoveryLan == currentLan)
@@ -61,7 +61,7 @@ Java_me_magnum_melonds_MultiplayerManager_startDiscovery(JNIEnv* env, jobject th
 }
 
 JNIEXPORT jobjectArray JNICALL
-Java_me_magnum_melonds_MultiplayerManager_getDiscoveredSessions(JNIEnv* env, jobject thiz)
+Java_me_magnum_melonds_MultiplayerManager_nativeGetDiscoveredSessions(JNIEnv* env, jobject thiz)
 {
     std::vector<std::string> sessions;
 
@@ -105,7 +105,7 @@ Java_me_magnum_melonds_MultiplayerManager_getDiscoveredSessions(JNIEnv* env, job
 }
 
 JNIEXPORT void JNICALL
-Java_me_magnum_melonds_MultiplayerManager_stopDiscovery(JNIEnv* env, jobject thiz)
+Java_me_magnum_melonds_MultiplayerManager_nativeStopDiscovery(JNIEnv* env, jobject thiz)
 {
     if (discoveryLan == nullptr)
         return;

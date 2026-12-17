@@ -1,7 +1,9 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.EditTextPreference
@@ -17,6 +19,7 @@ import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.MultiplayerMode
 import me.magnum.melonds.ui.settings.PreferenceFragmentTitleProvider
 import me.magnum.melonds.utils.enumValueOfIgnoreCase
+import java.net.Inet4Address
 
 class MultiplayerPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitleProvider {
 
@@ -51,6 +54,31 @@ class MultiplayerPreferencesFragment : BasePreferenceFragment(), PreferenceFragm
             ?: getString(R.string.not_set)
 
         updatePreferenceVisibility(modePreference.value)
+        updateLocalAddress()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateLocalAddress()
+    }
+
+    private fun updateLocalAddress() {
+        val localAddressPreference = findPreference<Preference>("multiplayer_local_ip") ?: return
+        localAddressPreference.summary = getLocalWifiAddress() ?: getString(R.string.multiplayer_local_ip_unavailable)
+    }
+
+    private fun getLocalWifiAddress(): String? {
+        val connectivityManager = requireContext().getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return null
+        val activeNetwork = connectivityManager.activeNetwork ?: return null
+        val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork) ?: return null
+        if (!capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))
+            return null
+
+        return connectivityManager.getLinkProperties(activeNetwork)?.linkAddresses
+            ?.firstOrNull { it.address is Inet4Address }
+            ?.address
+            ?.hostAddress
     }
 
     private fun updatePreferenceVisibility(modeValue: String?) {
@@ -68,16 +96,19 @@ class MultiplayerPreferencesFragment : BasePreferenceFragment(), PreferenceFragm
         val hostAddressPreference = findPreference<EditTextPreference>("multiplayer_host_address") ?: return
         val scanPreference = findPreference<Preference>("multiplayer_scan_sessions") ?: return
 
+        val applicationContext = requireContext().applicationContext
         scanPreference.summary = getString(R.string.multiplayer_scanning)
         scanJob = viewLifecycleOwner.lifecycleScope.launch {
             val sessions = withContext(Dispatchers.IO) {
                 try {
-                    if (!MultiplayerManager.startDiscovery()) {
+                    if (!MultiplayerManager.startDiscovery(applicationContext)) {
                         return@withContext emptyList<MultiplayerManager.Session>()
                     }
 
                     val discoveredSessions = mutableMapOf<String, MultiplayerManager.Session>()
-                    repeat(10) {
+                    // Hosts announce themselves once per second, so listen for a few seconds
+                    // to cope with lost packets and Wi-Fi power saving.
+                    repeat(20) {
                         MultiplayerManager.scanSessions().forEach { session ->
                             discoveredSessions[session.hostAddress] = session
                         }
@@ -94,7 +125,11 @@ class MultiplayerPreferencesFragment : BasePreferenceFragment(), PreferenceFragm
 
             scanPreference.summary = getString(R.string.multiplayer_scan_sessions_summary)
             if (sessions.isEmpty()) {
-                Toast.makeText(requireContext(), R.string.multiplayer_no_sessions_found, Toast.LENGTH_SHORT).show()
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.multiplayer_no_sessions_found)
+                    .setMessage(R.string.multiplayer_no_sessions_hint)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
                 return@launch
             }
 

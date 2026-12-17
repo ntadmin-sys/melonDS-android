@@ -1,11 +1,18 @@
 package me.magnum.melonds
 
+import android.content.Context
+import android.net.wifi.WifiManager
+
 /**
  * Exposes the local multiplayer session discovery to the settings UI.
  *
  * Sessions are announced over the local network and can be joined by another
  * device running melonDS. All the networking is performed by the native
  * multiplayer interface.
+ *
+ * Android filters broadcast traffic on Wi-Fi unless a multicast lock is held, so
+ * one is acquired while discovery is active. Without it session announcements are
+ * silently dropped by the Wi-Fi chipset on most devices.
  */
 object MultiplayerManager {
     data class Session(
@@ -15,16 +22,54 @@ object MultiplayerManager {
         val maxPlayers: Int,
     )
 
-    external fun startDiscovery(): Boolean
-    external fun getDiscoveredSessions(): Array<String>
-    external fun stopDiscovery()
+    external fun nativeStartDiscovery(): Boolean
+    external fun nativeGetDiscoveredSessions(): Array<String>
+    external fun nativeStopDiscovery()
+
+    private var multicastLock: WifiManager.MulticastLock? = null
+
+    /**
+     * Starts discovery and holds a multicast lock so broadcast packets reach the app.
+     */
+    fun startDiscovery(context: Context): Boolean {
+        acquireMulticastLock(context)
+        val started = nativeStartDiscovery()
+        if (!started)
+            releaseMulticastLock()
+
+        return started
+    }
+
+    fun stopDiscovery() {
+        nativeStopDiscovery()
+        releaseMulticastLock()
+    }
 
     /**
      * Polls the discovered sessions. Must be called periodically while discovery
      * is active, as the native side processes incoming announcements on each call.
      */
     fun scanSessions(): List<Session> {
-        return getDiscoveredSessions().mapNotNull { parseSession(it) }
+        return nativeGetDiscoveredSessions().mapNotNull { parseSession(it) }
+    }
+
+    private fun acquireMulticastLock(context: Context) {
+        if (multicastLock?.isHeld == true)
+            return
+
+        val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
+        multicastLock = wifiManager.createMulticastLock("melonDS-multiplayer-discovery").apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+    }
+
+    private fun releaseMulticastLock() {
+        multicastLock?.let {
+            if (it.isHeld)
+                it.release()
+        }
+        multicastLock = null
     }
 
     private fun parseSession(rawSession: String): Session? {

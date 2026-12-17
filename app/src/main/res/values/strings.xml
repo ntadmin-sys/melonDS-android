@@ -235,6 +235,9 @@
     <string name="multiplayer_mode">Mode</string>
     <string name="multiplayer_player_name">Player name</string>
     <string name="multiplayer_max_players">Maximum players</string>
+    <string name="multiplayer_local_ip">This device\'s address</string>
+    <string name="multiplayer_local_ip_unavailable">Not connected to Wi-Fi</string>
+    <string name="multiplayer_no_sessions_hint">Make sure the other device selected \"LAN – host\", has already started a game, and both devices are on the same Wi-Fi network. Some routers block device-to-device traffic (AP isolation).</string>
     <string name="multiplayer_scan_sessions">Scan for sessions</string>
     <string name="multiplayer_scan_sessions_summary">Search for sessions on the local network</string>
     <string name="multiplayer_scanning">Searching for sessions\u2026</string>
