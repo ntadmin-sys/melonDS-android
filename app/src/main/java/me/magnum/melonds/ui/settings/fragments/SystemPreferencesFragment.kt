@@ -147,5 +147,9 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
         findPreference<StoragePickerPreference>("dsi_sd_card_image")?.let {
             helper.setupStoragePickerPreference(it)
         }
+
+        findPreference<StoragePickerPreference>("dsi_sd_card_folder")?.let {
+            helper.setupStoragePickerPreference(it)
+        }
     }
 }

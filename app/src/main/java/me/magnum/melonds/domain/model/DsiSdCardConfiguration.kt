@@ -21,6 +21,10 @@ data class DsiSdCardConfiguration(
      */
     val sizeIndex: Int,
     val readOnly: Boolean,
+    /**
+     * An optional directory to keep in sync with the SD card contents.
+     */
+    val folderUri: Uri?,
 ) {
     companion object {
         val SIZE_OPTIONS_MB = intArrayOf(0, 256, 512, 1024, 2048, 4096)
@@ -31,6 +35,7 @@ data class DsiSdCardConfiguration(
                 imageUri = null,
                 sizeIndex = 2,
                 readOnly = false,
+                folderUri = null,
             )
         }
     }

@@ -2,6 +2,7 @@
 #include <cstring>
 #include <string.h>
 #include <string>
+#include <filesystem>
 #include "MelonDSAndroidConfiguration.h"
 #include "renderer/Renderer.h"
 
@@ -63,6 +64,7 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
     jint dsiSdCardSizeIndex = env->GetIntField(dsiSdCardConfigurationObject, env->GetFieldID(dsiSdCardConfigurationClass, "sizeIndex", "I"));
     jboolean dsiSdCardReadOnly = env->GetBooleanField(dsiSdCardConfigurationObject, env->GetFieldID(dsiSdCardConfigurationClass, "readOnly", "Z"));
     jobject dsiSdCardImageUri = env->GetObjectField(dsiSdCardConfigurationObject, env->GetFieldID(dsiSdCardConfigurationClass, "imageUri", "Landroid/net/Uri;"));
+    jobject dsiSdCardFolderUri = env->GetObjectField(dsiSdCardConfigurationObject, env->GetFieldID(dsiSdCardConfigurationClass, "folderUri", "Landroid/net/Uri;"));
     jstring dsiSdCardImageString = dsiSdCardImageUri ? (jstring) env->CallObjectMethod(dsiSdCardImageUri, uriToStringMethod) : nullptr;
     const char* multiplayerPlayerName = env->GetStringUTFChars(multiplayerPlayerNameString, nullptr);
     const char* multiplayerHostAddress = env->GetStringUTFChars(multiplayerHostAddressString, nullptr);
@@ -117,6 +119,14 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
     char* dsiSdCardPathCopy = dsiSdCardImagePath
         ? strdup(dsiSdCardImagePath)
         : strdup((std::string(internalDir) + "/dsi_sd_card.img").c_str());
+    std::string dsiSdCardFolderSyncPath = std::string(internalDir) + "/dsi_sd_sync";
+    bool dsiSdCardFolderSync = dsiSdCardEnabled && dsiSdCardFolderUri != nullptr;
+    if (dsiSdCardFolderSync)
+    {
+        std::error_code errorCode;
+        std::filesystem::create_directories(dsiSdCardFolderSyncPath, errorCode);
+    }
+    char* dsiSdCardFolderPathCopy = dsiSdCardFolderSync ? strdup(dsiSdCardFolderSyncPath.c_str()) : nullptr;
 
     env->ReleaseStringUTFChars(multiplayerPlayerNameString, multiplayerPlayerName);
     env->ReleaseStringUTFChars(multiplayerHostAddressString, multiplayerHostAddress);
@@ -128,8 +138,8 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
         .imagePath = dsiSdCardPathCopy,
         .imageSize = dsiSdCardSizeIndex,
         .readOnly = (bool) dsiSdCardReadOnly,
-        .folderSync = false,
-        .folderPath = nullptr,
+        .folderSync = dsiSdCardFolderSync,
+        .folderPath = dsiSdCardFolderPathCopy,
     };
     finalEmulatorConfiguration.dldiSdCardSettings = MelonDSAndroid::SdCardSettings { .enabled = false };
     finalEmulatorConfiguration.multiplayerSettings = MelonDSAndroid::MultiplayerSettings {

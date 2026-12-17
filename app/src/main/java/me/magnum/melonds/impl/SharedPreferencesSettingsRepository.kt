@@ -191,11 +191,13 @@ class SharedPreferencesSettingsRepository(
 
     private fun getDsiSdCardConfiguration(): DsiSdCardConfiguration {
         val imageUri = preferences.getStringSet("dsi_sd_card_image", null)?.firstOrNull()?.toUri()
+        val folderUri = preferences.getStringSet("dsi_sd_card_folder", null)?.firstOrNull()?.toUri()
         return DsiSdCardConfiguration(
             enabled = preferences.getBoolean("dsi_sd_card_enabled", false),
             imageUri = imageUri,
             sizeIndex = (preferences.getString("dsi_sd_card_size", "2")!!.toIntOrNull() ?: 2).coerceIn(0, DsiSdCardConfiguration.SIZE_OPTIONS_MB.size - 1),
             readOnly = preferences.getBoolean("dsi_sd_card_read_only", false),
+            folderUri = folderUri,
         )
     }
 

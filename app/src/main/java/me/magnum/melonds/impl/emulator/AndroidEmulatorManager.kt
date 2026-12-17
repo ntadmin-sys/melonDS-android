@@ -3,11 +3,14 @@ package me.magnum.melonds.impl.emulator
 import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.MelonEmulator
 import me.magnum.melonds.common.PermissionHandler
@@ -46,6 +49,10 @@ class AndroidEmulatorManager(
     override val emulatorEvents: Flow<EmulatorEvent> = _emulatorEvents.asSharedFlow()
 
     private val achievementsSharedFlow = MutableSharedFlow<RAEvent>(replay = 0, extraBufferCapacity = Int.MAX_VALUE)
+
+    private val dsiSdCardFolderSync = DsiSdCardFolderSync(context)
+    private val folderSyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var pendingSdFolderUri: Uri? = null
 
     private val messageQueue = EmulatorMessageQueue { type, data ->
         when (type) {
@@ -90,7 +97,9 @@ class AndroidEmulatorManager(
             val fileRomProcessor = romFileProcessorFactory.getFileRomProcessorForDocument(fileRomDocument)
             val romUri = fileRomProcessor?.getRealRomUri(rom) ?: return@withContext RomLaunchResult.LaunchFailedRomNotSupported
 
-            setupEmulator(getRomEmulatorConfiguration(rom))
+            val emulatorConfiguration = getRomEmulatorConfiguration(rom)
+            prepareDsiSdCardFolderSync(emulatorConfiguration)
+            setupEmulator(emulatorConfiguration)
 
             val sram = try {
                 sramProvider.getSramForRom(rom)
@@ -131,7 +140,9 @@ class AndroidEmulatorManager(
 
     override suspend fun loadFirmware(consoleType: ConsoleType): FirmwareLaunchResult {
         return withContext(Dispatchers.IO) {
-            setupEmulator(getFirmwareEmulatorConfiguration(consoleType))
+            val emulatorConfiguration = getFirmwareEmulatorConfiguration(consoleType)
+            prepareDsiSdCardFolderSync(emulatorConfiguration)
+            setupEmulator(emulatorConfiguration)
             val result = MelonEmulator.bootFirmware()
             if (result != MelonEmulator.FirmwareLoadResult.SUCCESS) {
                 cameraManager.stopCurrentCameraSource()
@@ -217,6 +228,7 @@ class AndroidEmulatorManager(
         MelonEmulator.stopEmulation()
         cameraManager.stopCurrentCameraSource()
         messageQueue.stop()
+        exportDsiSdCardFolder()
     }
 
     override fun cleanEmulator() {
@@ -234,6 +246,25 @@ class AndroidEmulatorManager(
             dsiCameraSource = cameraManager,
             screenshotBuffer = screenshotFrameBufferProvider.frameBuffer(),
         )
+    }
+
+    private suspend fun prepareDsiSdCardFolderSync(configuration: EmulatorConfiguration) {
+        val sdCardConfiguration = configuration.dsiSdCardConfiguration
+        val folderUri = if (sdCardConfiguration.enabled) sdCardConfiguration.folderUri else null
+        pendingSdFolderUri = folderUri
+        if (folderUri != null) {
+            dsiSdCardFolderSync.importFolder(folderUri)
+        }
+    }
+
+    private fun exportDsiSdCardFolder() {
+        val folderUri = pendingSdFolderUri
+        pendingSdFolderUri = null
+        if (folderUri != null) {
+            folderSyncScope.launch {
+                dsiSdCardFolderSync.exportFolder(folderUri)
+            }
+        }
     }
 
     private suspend fun getRomEmulatorConfiguration(rom: Rom): EmulatorConfiguration {

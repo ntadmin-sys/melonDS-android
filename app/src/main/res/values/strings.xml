@@ -249,6 +249,8 @@
     <string name="dsi_sd_card_enabled_summary">Expose an SD card to DSi software</string>
     <string name="dsi_sd_card_image">SD card image</string>
     <string name="dsi_sd_card_image_summary">Leave unset to create an image in the app\'s internal storage</string>
+    <string name="dsi_sd_card_folder">Synced folder</string>
+    <string name="dsi_sd_card_folder_summary">Keep a folder in sync with the SD card contents</string>
     <string name="dsi_sd_card_size">SD card size</string>
     <string name="dsi_sd_card_read_only">Read-only SD card</string>
     <string name="button_skin">Button skin</string>

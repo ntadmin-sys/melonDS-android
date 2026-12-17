@@ -46,6 +46,16 @@
                 android:entryValues="@array/dsi_sd_card_size_values"
                 android:defaultValue="2" />
 
+        <me.magnum.melonds.ui.settings.preferences.StoragePickerPreference
+                android:key="dsi_sd_card_folder"
+                android:title="@string/dsi_sd_card_folder"
+                android:summary="@string/dsi_sd_card_folder_summary"
+                android:dependency="dsi_sd_card_enabled"
+                app:iconSpaceReserved="false"
+                app:type="directory"
+                app:permissions="read_write"
+                app:persistPermissions="true" />
+
         <SwitchPreference
                 android:key="dsi_sd_card_read_only"
                 android:title="@string/dsi_sd_card_read_only"

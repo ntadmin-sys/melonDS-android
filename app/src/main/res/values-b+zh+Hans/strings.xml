@@ -658,6 +658,8 @@
     <string name="dsi_sd_card_enabled_summary">向 DSi 软件提供 SD 卡</string>
     <string name="dsi_sd_card_image">SD 卡镜像</string>
     <string name="dsi_sd_card_image_summary">不设置时将在应用内部存储中自动创建镜像</string>
+    <string name="dsi_sd_card_folder">同步文件夹</string>
+    <string name="dsi_sd_card_folder_summary">让指定文件夹与 SD 卡内容保持同步</string>
     <string name="dsi_sd_card_size">SD 卡容量</string>
     <string name="dsi_sd_card_read_only">只读 SD 卡</string>
     <string name="button_skin">按键皮肤</string>
