@@ -392,4 +392,69 @@
         <item>Ajustar em baixo</item>
         <item>Ajustar à direita</item>
     </string-array>
+    <string name="button_skin">Aparência dos botões</string>
+    <string name="button_skin_summary">Personalize a aparência dos botões na tela</string>
+    <string name="button_skin_directory">Diretório da aparência personalizada</string>
+    <string name="button_skin_directory_summary">As imagens são carregadas deste diretório quando a aparência personalizada é selecionada</string>
+    <string name="button_skin_opacity">Opacidade dos botões</string>
+    <string name="category_multiplayer">Multijogador local</string>
+    <string name="category_multiplayer_summary">Hospede ou entre em sessões locais sem fio</string>
+    <string name="dsi_sd_card">Cartão SD do DSi</string>
+    <string name="dsi_sd_card_enabled">Ativar cartão SD</string>
+    <string name="dsi_sd_card_enabled_summary">Expõe um cartão SD ao software do DSi</string>
+    <string name="dsi_sd_card_folder">Pasta sincronizada</string>
+    <string name="dsi_sd_card_folder_summary">Mantém uma pasta sincronizada com o conteúdo do cartão SD</string>
+    <string name="dsi_sd_card_image">Imagem do cartão SD</string>
+    <string name="dsi_sd_card_image_summary">Deixe em branco para criar uma imagem no armazenamento interno do app</string>
+    <string name="dsi_sd_card_read_only">Cartão SD somente leitura</string>
+    <string name="dsi_sd_card_size">Tamanho do cartão SD</string>
+    <string name="multiplayer_connected">Conectado</string>
+    <string name="multiplayer_connecting">Conectando…</string>
+    <string name="multiplayer_connection_method_title">Método de conexão</string>
+    <string name="multiplayer_discovered_peers_title">Sessões disponíveis</string>
+    <string name="multiplayer_discovering">Procurando dispositivos…</string>
+    <string name="multiplayer_error_connection_failed">Falha na conexão</string>
+    <string name="multiplayer_error_discovery_failed">Falha na descoberta</string>
+    <string name="multiplayer_error_lan_init_failed">Falha ao iniciar a sessão LAN</string>
+    <string name="multiplayer_error_permission_denied">Permissões necessárias não concedidas</string>
+    <string name="multiplayer_host_address">Endereço do host</string>
+    <string name="multiplayer_host_failed">Não foi possível criar a sessão multijogador. Outro app pode estar usando as portas necessárias.</string>
+    <string name="multiplayer_join_failed">Não foi possível entrar na sessão multijogador. Verifique se o host já iniciou um jogo e se ambos os dispositivos estão na mesma rede.</string>
+    <string name="multiplayer_local_ip">Endereço deste dispositivo</string>
+    <string name="multiplayer_local_ip_unavailable">Não conectado ao Wi-Fi</string>
+    <string name="multiplayer_max_players">Número máximo de jogadores</string>
+    <string name="multiplayer_mode">Modo</string>
+    <string name="multiplayer_no_sessions_found">Nenhuma sessão encontrada</string>
+    <string name="multiplayer_no_sessions_hint">Verifique se o outro dispositivo selecionou \"LAN – host\", se já iniciou um jogo e se ambos estão na mesma rede Wi-Fi. Alguns roteadores bloqueiam o tráfico entre dispositivos (isolamento de AP).</string>
+    <string name="multiplayer_player_name">Nome do jogador</string>
+    <string name="multiplayer_role_host">Host</string>
+    <string name="multiplayer_role_join">Entrar</string>
+    <string name="multiplayer_role_title">Multijogador</string>
+    <string name="multiplayer_scan_sessions">Procurar sessões</string>
+    <string name="multiplayer_scan_sessions_summary">Procura sessões na rede local</string>
+    <string name="multiplayer_scanning">Procurando sessões…</string>
+    <string name="multiplayer_searching">Procurando…</string>
+    <string name="multiplayer_session_entry">%1$s (%2$d/%3$d jogadores)</string>
+    <string name="multiplayer_starting">Iniciando sessão…</string>
+    <string-array name="multiplayer_mode_options">
+        <item>Desativado</item>
+        <item>Local (mesmo app)</item>
+        <item>LAN – host</item>
+        <item>LAN – entrar</item>
+    </string-array>
+    <string-array name="button_skin_options">
+        <item>Padrão</item>
+        <item>Clássico</item>
+        <item>Escuro</item>
+        <item>Neon</item>
+        <item>Personalizada</item>
+    </string-array>
+    <string-array name="dsi_sd_card_size_options">
+        <item>Automático</item>
+        <item>256 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
 </resources>

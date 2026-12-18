@@ -627,4 +627,69 @@
         <item>Pas bawah</item>
         <item>Pas kanan</item>
     </string-array>
+    <string name="button_skin">Tampilan tombol</string>
+    <string name="button_skin_summary">Sesuaikan tampilan tombol di layar</string>
+    <string name="button_skin_directory">Direktori tampilan kustom</string>
+    <string name="button_skin_directory_summary">Gambar dimuat dari direktori ini saat tampilan kustom dipilih</string>
+    <string name="button_skin_opacity">Opasitas tombol</string>
+    <string name="category_multiplayer">Multipemain lokal</string>
+    <string name="category_multiplayer_summary">Buat atau gabung sesi nirkabel lokal</string>
+    <string name="dsi_sd_card">Kartu SD DSi</string>
+    <string name="dsi_sd_card_enabled">Aktifkan kartu SD</string>
+    <string name="dsi_sd_card_enabled_summary">Sediakan kartu SD untuk perangkat lunak DSi</string>
+    <string name="dsi_sd_card_folder">Folder tersinkron</string>
+    <string name="dsi_sd_card_folder_summary">Sinkronkan folder dengan isi kartu SD</string>
+    <string name="dsi_sd_card_image">Image kartu SD</string>
+    <string name="dsi_sd_card_image_summary">Biarkan kosong untuk membuat image di penyimpanan internal aplikasi</string>
+    <string name="dsi_sd_card_read_only">Kartu SD hanya-baca</string>
+    <string name="dsi_sd_card_size">Ukuran kartu SD</string>
+    <string name="multiplayer_connected">Terhubung</string>
+    <string name="multiplayer_connecting">Menghubungkan…</string>
+    <string name="multiplayer_connection_method_title">Metode koneksi</string>
+    <string name="multiplayer_discovered_peers_title">Sesi tersedia</string>
+    <string name="multiplayer_discovering">Mencari perangkat…</string>
+    <string name="multiplayer_error_connection_failed">Koneksi gagal</string>
+    <string name="multiplayer_error_discovery_failed">Penemuan gagal</string>
+    <string name="multiplayer_error_lan_init_failed">Gagal menginisialisasi sesi LAN</string>
+    <string name="multiplayer_error_permission_denied">Izin yang diperlukan tidak diberikan</string>
+    <string name="multiplayer_host_address">Alamat host</string>
+    <string name="multiplayer_host_failed">Tidak dapat membuat sesi multipemain. Aplikasi lain mungkin sedang menggunakan port yang diperlukan.</string>
+    <string name="multiplayer_join_failed">Tidak dapat bergabung ke sesi multipemain. Pastikan host sudah memulai permainan dan kedua perangkat berada di jaringan yang sama.</string>
+    <string name="multiplayer_local_ip">Alamat perangkat ini</string>
+    <string name="multiplayer_local_ip_unavailable">Tidak terhubung ke Wi-Fi</string>
+    <string name="multiplayer_max_players">Jumlah maksimum pemain</string>
+    <string name="multiplayer_mode">Mode</string>
+    <string name="multiplayer_no_sessions_found">Tidak ada sesi ditemukan</string>
+    <string name="multiplayer_no_sessions_hint">Pastikan perangkat lain memilih \"LAN – host\", sudah memulai permainan, dan kedua perangkat berada di jaringan Wi-Fi yang sama. Beberapa router memblokir lalu lintas antarperangkat (isolasi AP).</string>
+    <string name="multiplayer_player_name">Nama pemain</string>
+    <string name="multiplayer_role_host">Host</string>
+    <string name="multiplayer_role_join">Gabung</string>
+    <string name="multiplayer_role_title">Multipemain</string>
+    <string name="multiplayer_scan_sessions">Cari sesi</string>
+    <string name="multiplayer_scan_sessions_summary">Cari sesi di jaringan lokal</string>
+    <string name="multiplayer_scanning">Mencari sesi…</string>
+    <string name="multiplayer_searching">Mencari…</string>
+    <string name="multiplayer_session_entry">%1$s (%2$d/%3$d pemain)</string>
+    <string name="multiplayer_starting">Memulai sesi…</string>
+    <string-array name="multiplayer_mode_options">
+        <item>Nonaktif</item>
+        <item>Lokal (aplikasi yang sama)</item>
+        <item>LAN – host</item>
+        <item>LAN – gabung</item>
+    </string-array>
+    <string-array name="button_skin_options">
+        <item>Default</item>
+        <item>Klasik</item>
+        <item>Gelap</item>
+        <item>Neon</item>
+        <item>Kustom</item>
+    </string-array>
+    <string-array name="dsi_sd_card_size_options">
+        <item>Otomatis</item>
+        <item>256 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
 </resources>

@@ -470,4 +470,69 @@
         <item>Ajustar a la parte inferior</item>
         <item>Ajustar a la derecha</item>
     </string-array>
+    <string name="button_skin">Apariencia de los botones</string>
+    <string name="button_skin_summary">Personaliza la apariencia de los botones en pantalla</string>
+    <string name="button_skin_directory">Directorio de la apariencia personalizada</string>
+    <string name="button_skin_directory_summary">Las imágenes se cargan desde este directorio al seleccionar la apariencia personalizada</string>
+    <string name="button_skin_opacity">Opacidad de los botones</string>
+    <string name="category_multiplayer">Multijugador local</string>
+    <string name="category_multiplayer_summary">Crea o únete a sesiones inalámbricas locales</string>
+    <string name="dsi_sd_card">Tarjeta SD de DSi</string>
+    <string name="dsi_sd_card_enabled">Activar tarjeta SD</string>
+    <string name="dsi_sd_card_enabled_summary">Expone una tarjeta SD al software de DSi</string>
+    <string name="dsi_sd_card_folder">Carpeta sincronizada</string>
+    <string name="dsi_sd_card_folder_summary">Mantiene una carpeta sincronizada con el contenido de la tarjeta SD</string>
+    <string name="dsi_sd_card_image">Imagen de tarjeta SD</string>
+    <string name="dsi_sd_card_image_summary">Déjalo sin definir para crear una imagen en el almacenamiento interno de la aplicación</string>
+    <string name="dsi_sd_card_read_only">Tarjeta SD de solo lectura</string>
+    <string name="dsi_sd_card_size">Tamaño de la tarjeta SD</string>
+    <string name="multiplayer_connected">Conectado</string>
+    <string name="multiplayer_connecting">Conectando…</string>
+    <string name="multiplayer_connection_method_title">Método de conexión</string>
+    <string name="multiplayer_discovered_peers_title">Sesiones disponibles</string>
+    <string name="multiplayer_discovering">Buscando dispositivos…</string>
+    <string name="multiplayer_error_connection_failed">Error de conexión</string>
+    <string name="multiplayer_error_discovery_failed">Error de búsqueda</string>
+    <string name="multiplayer_error_lan_init_failed">No se pudo iniciar la sesión LAN</string>
+    <string name="multiplayer_error_permission_denied">No se concedieron los permisos necesarios</string>
+    <string name="multiplayer_host_address">Dirección del anfitrión</string>
+    <string name="multiplayer_host_failed">No se pudo crear la sesión multijugador. Otra aplicación podría estar usando los puertos necesarios.</string>
+    <string name="multiplayer_join_failed">No se pudo unir a la sesión multijugador. Asegúrate de que el anfitrión ya haya iniciado un juego y de que ambos dispositivos estén en la misma red.</string>
+    <string name="multiplayer_local_ip">Dirección de este dispositivo</string>
+    <string name="multiplayer_local_ip_unavailable">No conectado a Wi-Fi</string>
+    <string name="multiplayer_max_players">Número máximo de jugadores</string>
+    <string name="multiplayer_mode">Modo</string>
+    <string name="multiplayer_no_sessions_found">No se encontraron sesiones</string>
+    <string name="multiplayer_no_sessions_hint">Asegúrate de que el otro dispositivo haya seleccionado \"LAN – anfitrión\", de que ya haya iniciado un juego y de que ambos dispositivos estén en la misma red Wi-Fi. Algunos routers bloquean el tráfico entre dispositivos (aislamiento AP).</string>
+    <string name="multiplayer_player_name">Nombre del jugador</string>
+    <string name="multiplayer_role_host">Anfitrión</string>
+    <string name="multiplayer_role_join">Unirse</string>
+    <string name="multiplayer_role_title">Multijugador</string>
+    <string name="multiplayer_scan_sessions">Buscar sesiones</string>
+    <string name="multiplayer_scan_sessions_summary">Busca sesiones en la red local</string>
+    <string name="multiplayer_scanning">Buscando sesiones…</string>
+    <string name="multiplayer_searching">Buscando…</string>
+    <string name="multiplayer_session_entry">%1$s (%2$d/%3$d jugadores)</string>
+    <string name="multiplayer_starting">Iniciando sesión…</string>
+    <string-array name="multiplayer_mode_options">
+        <item>Desactivado</item>
+        <item>Local (misma app)</item>
+        <item>LAN – anfitrión</item>
+        <item>LAN – unirse</item>
+    </string-array>
+    <string-array name="button_skin_options">
+        <item>Predeterminado</item>
+        <item>Clásico</item>
+        <item>Oscuro</item>
+        <item>Neón</item>
+        <item>Personalizada</item>
+    </string-array>
+    <string-array name="dsi_sd_card_size_options">
+        <item>Auto</item>
+        <item>256 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
 </resources>

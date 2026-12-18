@@ -450,4 +450,69 @@
         <item>Ajuster en bas</item>
         <item>Ajuster à droite</item>
     </string-array>
+    <string name="button_skin">Apparence des boutons</string>
+    <string name="button_skin_summary">Personnaliser l\'apparence des boutons à l\'écran</string>
+    <string name="button_skin_directory">Dossier de l\'apparence personnalisée</string>
+    <string name="button_skin_directory_summary">Les images sont chargées depuis ce dossier lorsque l\'apparence personnalisée est sélectionnée</string>
+    <string name="button_skin_opacity">Opacité des boutons</string>
+    <string name="category_multiplayer">Multijoueur local</string>
+    <string name="category_multiplayer_summary">Héberger ou rejoindre des sessions sans fil locales</string>
+    <string name="dsi_sd_card">Carte SD DSi</string>
+    <string name="dsi_sd_card_enabled">Activer la carte SD</string>
+    <string name="dsi_sd_card_enabled_summary">Exposer une carte SD aux logiciels DSi</string>
+    <string name="dsi_sd_card_folder">Dossier synchronisé</string>
+    <string name="dsi_sd_card_folder_summary">Garder un dossier synchronisé avec le contenu de la carte SD</string>
+    <string name="dsi_sd_card_image">Image de la carte SD</string>
+    <string name="dsi_sd_card_image_summary">Laisser vide pour créer une image dans le stockage interne de l\'application</string>
+    <string name="dsi_sd_card_read_only">Carte SD en lecture seule</string>
+    <string name="dsi_sd_card_size">Taille de la carte SD</string>
+    <string name="multiplayer_connected">Connecté</string>
+    <string name="multiplayer_connecting">Connexion…</string>
+    <string name="multiplayer_connection_method_title">Méthode de connexion</string>
+    <string name="multiplayer_discovered_peers_title">Sessions disponibles</string>
+    <string name="multiplayer_discovering">Recherche d\'appareils…</string>
+    <string name="multiplayer_error_connection_failed">Échec de la connexion</string>
+    <string name="multiplayer_error_discovery_failed">Échec de la découverte</string>
+    <string name="multiplayer_error_lan_init_failed">Échec de l\'initialisation de la session LAN</string>
+    <string name="multiplayer_error_permission_denied">Autorisations requises non accordées</string>
+    <string name="multiplayer_host_address">Adresse de l\'hôte</string>
+    <string name="multiplayer_host_failed">Impossible de créer la session multijoueur. Une autre application utilise peut-être les ports requis.</string>
+    <string name="multiplayer_join_failed">Impossible de rejoindre la session multijoueur. Assurez-vous que l\'hôte a déjà lancé un jeu et que les deux appareils sont sur le même réseau.</string>
+    <string name="multiplayer_local_ip">Adresse de cet appareil</string>
+    <string name="multiplayer_local_ip_unavailable">Non connecté au Wi-Fi</string>
+    <string name="multiplayer_max_players">Nombre maximum de joueurs</string>
+    <string name="multiplayer_mode">Mode</string>
+    <string name="multiplayer_no_sessions_found">Aucune session trouvée</string>
+    <string name="multiplayer_no_sessions_hint">Assurez-vous que l\'autre appareil a sélectionné « LAN – hôte », qu\'il a déjà lancé un jeu et que les deux appareils sont sur le même réseau Wi-Fi. Certains routeurs bloquent le trafic entre appareils (isolation AP).</string>
+    <string name="multiplayer_player_name">Nom du joueur</string>
+    <string name="multiplayer_role_host">Hôte</string>
+    <string name="multiplayer_role_join">Rejoindre</string>
+    <string name="multiplayer_role_title">Multijoueur</string>
+    <string name="multiplayer_scan_sessions">Rechercher des sessions</string>
+    <string name="multiplayer_scan_sessions_summary">Rechercher des sessions sur le réseau local</string>
+    <string name="multiplayer_scanning">Recherche de sessions…</string>
+    <string name="multiplayer_searching">Recherche…</string>
+    <string name="multiplayer_session_entry">%1$s (%2$d/%3$d joueurs)</string>
+    <string name="multiplayer_starting">Démarrage de la session…</string>
+    <string-array name="multiplayer_mode_options">
+        <item>Désactivé</item>
+        <item>Local (même application)</item>
+        <item>LAN – hôte</item>
+        <item>LAN – rejoindre</item>
+    </string-array>
+    <string-array name="button_skin_options">
+        <item>Par défaut</item>
+        <item>Classique</item>
+        <item>Sombre</item>
+        <item>Néon</item>
+        <item>Personnalisée</item>
+    </string-array>
+    <string-array name="dsi_sd_card_size_options">
+        <item>Auto</item>
+        <item>256 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
 </resources>

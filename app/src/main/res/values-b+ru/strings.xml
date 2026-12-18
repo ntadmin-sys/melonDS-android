@@ -627,4 +627,69 @@
         <item>Внизу</item>
         <item>Справа</item>
     </string-array>
+    <string name="button_skin">Оформление кнопок</string>
+    <string name="button_skin_summary">Настройка внешнего вида экранных кнопок</string>
+    <string name="button_skin_directory">Папка пользовательского оформления</string>
+    <string name="button_skin_directory_summary">Изображения загружаются из этой папки при выборе пользовательского оформления</string>
+    <string name="button_skin_opacity">Непрозрачность кнопок</string>
+    <string name="category_multiplayer">Локальная игра</string>
+    <string name="category_multiplayer_summary">Создание и подключение к локальным беспроводным сессиям</string>
+    <string name="dsi_sd_card">SD-карта DSi</string>
+    <string name="dsi_sd_card_enabled">Включить SD-карту</string>
+    <string name="dsi_sd_card_enabled_summary">Предоставить SD-карту программам DSi</string>
+    <string name="dsi_sd_card_folder">Синхронизируемая папка</string>
+    <string name="dsi_sd_card_folder_summary">Синхронизировать папку с содержимым SD-карты</string>
+    <string name="dsi_sd_card_image">Образ SD-карты</string>
+    <string name="dsi_sd_card_image_summary">Оставьте пустым, чтобы создать образ во внутренней памяти приложения</string>
+    <string name="dsi_sd_card_read_only">SD-карта только для чтения</string>
+    <string name="dsi_sd_card_size">Размер SD-карты</string>
+    <string name="multiplayer_connected">Подключено</string>
+    <string name="multiplayer_connecting">Подключение…</string>
+    <string name="multiplayer_connection_method_title">Способ подключения</string>
+    <string name="multiplayer_discovered_peers_title">Доступные сессии</string>
+    <string name="multiplayer_discovering">Поиск устройств…</string>
+    <string name="multiplayer_error_connection_failed">Не удалось подключиться</string>
+    <string name="multiplayer_error_discovery_failed">Ошибка поиска</string>
+    <string name="multiplayer_error_lan_init_failed">Не удалось инициализировать LAN-сессию</string>
+    <string name="multiplayer_error_permission_denied">Необходимые разрешения не предоставлены</string>
+    <string name="multiplayer_host_address">Адрес хоста</string>
+    <string name="multiplayer_host_failed">Не удалось создать сессию. Возможно, другое приложение использует необходимые порты.</string>
+    <string name="multiplayer_join_failed">Не удалось присоединиться к сессии. Убедитесь, что хост уже запустил игру и оба устройства находятся в одной сети.</string>
+    <string name="multiplayer_local_ip">Адрес этого устройства</string>
+    <string name="multiplayer_local_ip_unavailable">Нет подключения к Wi-Fi</string>
+    <string name="multiplayer_max_players">Максимум игроков</string>
+    <string name="multiplayer_mode">Режим</string>
+    <string name="multiplayer_no_sessions_found">Сессии не найдены</string>
+    <string name="multiplayer_no_sessions_hint">Убедитесь, что на другом устройстве выбран режим «LAN — хост», игра уже запущена, а оба устройства подключены к одной сети Wi-Fi. Некоторые роутеры блокируют трафик между устройствами (изоляция AP).</string>
+    <string name="multiplayer_player_name">Имя игрока</string>
+    <string name="multiplayer_role_host">Хост</string>
+    <string name="multiplayer_role_join">Подключиться</string>
+    <string name="multiplayer_role_title">Мультиплеер</string>
+    <string name="multiplayer_scan_sessions">Поиск сессий</string>
+    <string name="multiplayer_scan_sessions_summary">Поиск сессий в локальной сети</string>
+    <string name="multiplayer_scanning">Поиск сессий…</string>
+    <string name="multiplayer_searching">Поиск…</string>
+    <string name="multiplayer_session_entry">%1$s (игроков: %2$d/%3$d)</string>
+    <string name="multiplayer_starting">Запуск сессии…</string>
+    <string-array name="multiplayer_mode_options">
+        <item>Отключено</item>
+        <item>Локально (в одном приложении)</item>
+        <item>LAN — хост</item>
+        <item>LAN — подключиться</item>
+    </string-array>
+    <string-array name="button_skin_options">
+        <item>По умолчанию</item>
+        <item>Классическая</item>
+        <item>Тёмная</item>
+        <item>Неон</item>
+        <item>Пользовательская</item>
+    </string-array>
+    <string-array name="dsi_sd_card_size_options">
+        <item>Авто</item>
+        <item>256 МБ</item>
+        <item>512 МБ</item>
+        <item>1 ГБ</item>
+        <item>2 ГБ</item>
+        <item>4 ГБ</item>
+    </string-array>
 </resources>
