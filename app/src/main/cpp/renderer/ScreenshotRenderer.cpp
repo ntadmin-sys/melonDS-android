@@ -23,9 +23,13 @@ void ScreenshotRenderer::renderScreenshot(GPU* gpu, Renderer renderer, Frame* re
 {
     if (renderer == Renderer::Software)
     {
-        int frontBuffer = gpu->FrontBuffer;
-        memcpy(screenshotBuffer, gpu->Framebuffer[frontBuffer][0].get(), 256 * 192 * 4);
-        memcpy(&screenshotBuffer[256 * 192], gpu->Framebuffer[frontBuffer][1].get(), 256 * 192 * 4);
+        void* topBuffer = nullptr;
+        void* bottomBuffer = nullptr;
+        if (gpu->GetFramebuffers(&topBuffer, &bottomBuffer))
+        {
+            memcpy(screenshotBuffer, topBuffer, 256 * 192 * 4);
+            memcpy(&screenshotBuffer[256 * 192], bottomBuffer, 256 * 192 * 4);
+        }
     }
     else
     {

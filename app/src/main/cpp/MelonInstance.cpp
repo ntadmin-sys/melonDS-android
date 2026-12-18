@@ -5,12 +5,12 @@
 #include <filesystem>
 #include <GLES3/gl3.h>
 #include "Args.h"
-#include "GPU3D_Compute.h"
+#include "GPU_OpenGL.h"
 #include "Configuration.h"
 #include "DSi.h"
 #include "DSiSupport.h"
 #include "DSi_I2C.h"
-#include "GPU3D_OpenGL.h"
+#include "GPU_Soft.h"
 #include "MelonDS.h"
 #include "MelonInstance.h"
 #include "NDS.h"
@@ -83,6 +83,8 @@ MelonInstance::MelonInstance(int instanceId, std::shared_ptr<EmulatorConfigurati
 MelonInstance::~MelonInstance()
 {
     frameQueue.clear();
+    glDeleteFramebuffers(1, &outputReadFramebuffer);
+    glDeleteFramebuffers(1, &outputWriteFramebuffer);
     net->UnregisterInstance(instanceId);
     delete nds;
 }
@@ -297,26 +299,21 @@ u32 MelonInstance::runFrame()
         isRenderConfigurationDirty = false;
     }
 
-    int screenWidth;
-    int screenHeight;
+    int scale = 1;
     if (currentRenderer == Renderer::OpenGl)
     {
-        int scale = static_cast<GLRenderer &>(nds->GPU.GetRenderer3D()).GetScaleFactor();
-        screenWidth = 256 * scale;
-        screenHeight = (192 + 1) * scale;
+        auto glRenderSettings = static_cast<OpenGlRenderSettings&>(*currentConfiguration->renderSettings);
+        scale = glRenderSettings.scale;
     }
     else if (currentRenderer == Renderer::Compute)
     {
         auto computeRenderSettings = static_cast<ComputeRenderSettings&>(*currentConfiguration->renderSettings);
-        int scale = computeRenderSettings.scale;
-        screenWidth = 256 * scale;
-        screenHeight = (192 + 1) * scale;
+        scale = computeRenderSettings.scale;
     }
-    else
-    {
-        screenWidth = 256;
-        screenHeight = 192 + 1;
-    }
+
+    const int screenWidth = 256 * scale;
+    const int screenOutputHeight = 192 * scale;
+    const int screenHeight = (192 + 1) * scale;
 
     Frame* renderFrame = frameQueue.getRenderFrame();
 
@@ -337,42 +334,63 @@ u32 MelonInstance::runFrame()
     // Validate frame after ensuring that the frame has finished presenting
     frameQueue.validateRenderFrame(renderFrame, screenWidth, screenHeight * 2);
 
-    [[unlikely]] if (nds->GPU.GetRenderer3D().NeedsShaderCompile())
+    auto& renderer = nds->GPU.GetRenderer();
+    [[unlikely]] if (renderer.NeedsShaderCompile())
     {
         // Compile all required shaders at once
         do
         {
             int currentShader;
             int shadersCount;
-            nds->GPU.GetRenderer3D().ShaderCompileStep(currentShader, shadersCount);
+            renderer.ShaderCompileStep(currentShader, shadersCount);
         }
-        while (nds->GPU.GetRenderer3D().NeedsShaderCompile());
-    }
-
-    bool isRendererAccelerated = nds->GPU.GetRenderer3D().Accelerated;
-    if (isRendererAccelerated)
-    {
-        int backBuffer = nds->GPU.FrontBuffer ? 0 : 1;
-        nds->GPU.GetRenderer3D().SetOutputTexture(backBuffer, renderFrame->frameTexture);
+        while (renderer.NeedsShaderCompile());
     }
 
     u32 nLines = nds->RunFrame();
     retroAchievementsManager->FrameUpdate();
 
-    if (!isRendererAccelerated)
+    void* topBuffer = nullptr;
+    void* bottomBuffer = nullptr;
+    if (nds->GPU.GetFramebuffers(&topBuffer, &bottomBuffer))
     {
-        int frontbuf = nds->GPU.FrontBuffer;
-        if (nds->GPU.Framebuffer[frontbuf][0] && nds->GPU.Framebuffer[frontbuf][1])
+        if (topBuffer && bottomBuffer)
         {
+            glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, renderFrame->frameTexture);
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, nds->GPU.Framebuffer[frontbuf][0].get());
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 192 + 2, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, nds->GPU.Framebuffer[frontbuf][1].get());
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, topBuffer);
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 192 + 2, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, bottomBuffer);
             glBindTexture(GL_TEXTURE_2D, 0);
         }
     }
     else
     {
-        // Do nothing. Emulator already renders into the texture, which was set-up above
+        if (outputReadFramebuffer == 0)
+        {
+            glGenFramebuffers(1, &outputReadFramebuffer);
+            glGenFramebuffers(1, &outputWriteFramebuffer);
+        }
+
+        const GLuint outputTexture = *static_cast<GLuint*>(topBuffer);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, outputReadFramebuffer);
+        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, outputWriteFramebuffer);
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, renderFrame->frameTexture, 0);
+        const GLenum drawBuffer = GL_COLOR_ATTACHMENT0;
+        glDrawBuffers(1, &drawBuffer);
+        glReadBuffer(GL_COLOR_ATTACHMENT0);
+        glDisable(GL_SCISSOR_TEST);
+
+        for (int screen = 0; screen < 2; screen++)
+        {
+            const int outputY = screen == 0 ? 0 : (192 + 2) * scale;
+            glFramebufferTextureLayer(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, outputTexture, 0, screen);
+            glBlitFramebuffer(0, 0, screenWidth, screenOutputHeight,
+                              0, outputY, screenWidth, outputY + screenOutputHeight,
+                              GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        }
+
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
     }
 
     bool isSleeping = nds->CPUStop & CPUStop_Sleep;
@@ -668,41 +686,46 @@ void MelonInstance::updateRenderer()
         switch (newRenderer)
         {
             case Renderer::Software:
-                nds->GPU.SetRenderer3D(std::make_unique<SoftRenderer>());
+                nds->SetRenderer(std::make_unique<SoftRenderer>(*nds));
                 break;
             case Renderer::OpenGl:
-                nds->GPU.SetRenderer3D(GLRenderer::New());
+                nds->SetRenderer(std::make_unique<GLRenderer>(*nds, false));
                 break;
             case Renderer::Compute:
-                nds->GPU.SetRenderer3D(ComputeRenderer::New());
+                nds->SetRenderer(std::make_unique<GLRenderer>(*nds, true));
                 break;
             default: __builtin_unreachable();
         }
         currentRenderer = newRenderer;
     }
 
+    melonDS::RendererSettings settings {};
+    settings.ScaleFactor = 1;
     switch (newRenderer)
     {
         case Renderer::Software:
         {
             auto softwareRenderSettings = static_cast<SoftwareRenderSettings&>(*currentConfiguration->renderSettings);
-            static_cast<SoftRenderer&>(nds->GPU.GetRenderer3D()).SetThreaded(softwareRenderSettings.threadedRendering, nds->GPU);
+            settings.Threaded = softwareRenderSettings.threadedRendering;
             break;
         }
         case Renderer::OpenGl:
         {
             auto glRenderSettings = static_cast<OpenGlRenderSettings&>(*currentConfiguration->renderSettings);
-            static_cast<GLRenderer&>(nds->GPU.GetRenderer3D()).SetRenderSettings(glRenderSettings.betterPolygons, glRenderSettings.scale);
+            settings.ScaleFactor = glRenderSettings.scale;
+            settings.BetterPolygons = glRenderSettings.betterPolygons;
             break;
         }
         case Renderer::Compute:
         {
             auto computeRenderSettings = static_cast<ComputeRenderSettings&>(*currentConfiguration->renderSettings);
-            static_cast<ComputeRenderer&>(nds->GPU.GetRenderer3D()).SetRenderSettings(computeRenderSettings.scale,computeRenderSettings.highResCoordinates);
+            settings.ScaleFactor = computeRenderSettings.scale;
+            settings.HiresCoordinates = computeRenderSettings.highResCoordinates;
             break;
         }
         default: __builtin_unreachable();
     }
+    nds->GPU.GetRenderer().SetRenderSettings(settings);
 }
 
 void MelonInstance::setBatteryLevels()

@@ -102,6 +102,8 @@ private:
     Renderer currentRenderer;
     bool isRenderConfigurationDirty;
     int frame;
+    GLuint outputReadFramebuffer = 0;
+    GLuint outputWriteFramebuffer = 0;
 };
 
 }
