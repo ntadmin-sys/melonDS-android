@@ -410,6 +410,12 @@ namespace MelonDSAndroid
         cleanupOpenGlContext();
     }
 
+    void flushSdCard()
+    {
+        if (instance)
+            instance->flushSdCard();
+    }
+
     void cleanup()
     {
         cleanupAudio();

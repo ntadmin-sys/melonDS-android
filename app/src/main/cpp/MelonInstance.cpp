@@ -418,6 +418,18 @@ void MelonInstance::stop()
     screenshotRenderer->cleanup();
 }
 
+void MelonInstance::flushSdCard()
+{
+    // Only safe to call while the emulation thread is paused: the FAT volume is
+    // mounted and scanned while changes are exported to the source directory.
+    if (nds == nullptr || nds->ConsoleType != 1)
+        return;
+
+    auto dsi = static_cast<DSi*>(nds);
+    if (FATStorage* sdCard = dsi->SDMMC.GetSDCard())
+        sdCard->Save();
+}
+
 void MelonInstance::updateMotionData(float ax, float ay, float az, float rx, float ry, float rz)
 {
     motionData[MotionQueryType::MotionAccelerationX].store(ax, std::memory_order_relaxed);

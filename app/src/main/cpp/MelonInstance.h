@@ -40,6 +40,7 @@ public:
     void reset();
     melonDS::u32 runFrame();
     void stop();
+    void flushSdCard();
 
     void updateMotionData(float ax, float ay, float az, float rx, float ry, float rz);
     float getMotionData(MotionQueryType type);

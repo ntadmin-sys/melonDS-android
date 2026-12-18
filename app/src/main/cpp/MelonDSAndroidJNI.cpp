@@ -340,6 +340,29 @@ Java_me_magnum_melonds_MelonEmulator_resumeEmulation(JNIEnv* env, jobject thiz)
 }
 
 JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_flushSdCard(JNIEnv* env, jobject thiz)
+{
+    if (!started || stop)
+        return;
+
+    pthread_mutex_lock(&emuThreadMutex);
+    bool wasPaused = paused;
+    pthread_mutex_unlock(&emuThreadMutex);
+
+    if (!wasPaused) {
+        Java_me_magnum_melonds_MelonEmulator_pauseEmulation(env, thiz);
+    }
+
+    // The SD card can only be flushed once the emulation thread is really paused
+    while (!isThreadReallyPaused);
+    MelonDSAndroid::flushSdCard();
+
+    if (!wasPaused) {
+        Java_me_magnum_melonds_MelonEmulator_resumeEmulation(env, thiz);
+    }
+}
+
+JNIEXPORT void JNICALL
 Java_me_magnum_melonds_MelonEmulator_resetEmulation(JNIEnv* env, jobject thiz) {
     pthread_mutex_lock(&emuThreadMutex);
     if (!stop) {

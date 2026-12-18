@@ -93,6 +93,12 @@ object MelonEmulator {
 
 	external fun resumeEmulation()
 
+    /**
+     * Writes pending DSi SD card changes to the sync directory. Pauses the emulation
+     * thread while the FAT volume is exported and resumes it afterwards if needed.
+     */
+    external fun flushSdCard()
+
     external fun resetEmulation()
 
 	external fun stopEmulation()

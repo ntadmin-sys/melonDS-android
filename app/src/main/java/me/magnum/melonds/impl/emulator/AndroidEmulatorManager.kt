@@ -179,6 +179,7 @@ class AndroidEmulatorManager(
 
     override suspend fun pauseEmulator() {
         MelonEmulator.pauseEmulation()
+        exportDsiSdCardFolder(flushCore = true, clearPendingFolder = false)
     }
 
     override suspend fun resumeEmulator() {
@@ -231,7 +232,7 @@ class AndroidEmulatorManager(
         MelonEmulator.stopEmulation()
         cameraManager.stopCurrentCameraSource()
         messageQueue.stop()
-        exportDsiSdCardFolder()
+        exportDsiSdCardFolder(flushCore = false, clearPendingFolder = true)
     }
 
     override fun cleanEmulator() {
@@ -260,13 +261,19 @@ class AndroidEmulatorManager(
         }
     }
 
-    private fun exportDsiSdCardFolder() {
-        val folderUri = pendingSdFolderUri
-        pendingSdFolderUri = null
-        if (folderUri != null) {
-            folderSyncScope.launch {
-                dsiSdCardFolderSync.exportFolder(folderUri)
+    private fun exportDsiSdCardFolder(flushCore: Boolean, clearPendingFolder: Boolean) {
+        val folderUri = pendingSdFolderUri ?: return
+        if (clearPendingFolder) {
+            pendingSdFolderUri = null
+        }
+
+        folderSyncScope.launch {
+            // On pause the core still owns the SD card, so its changes are flushed first.
+            // On stop the core has already exported them while being destroyed.
+            if (flushCore) {
+                runCatching { MelonEmulator.flushSdCard() }
             }
+            dsiSdCardFolderSync.exportFolder(folderUri)
         }
     }
 

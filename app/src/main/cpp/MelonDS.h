@@ -71,6 +71,7 @@ namespace MelonDSAndroid {
     extern RewindWindow getRewindWindow();
     extern bool takeScreenshot();
     extern void stop();
+    extern void flushSdCard();
     extern void cleanup();
 }
 
