@@ -16,6 +16,7 @@
     with melonDS. If not, see http://www.gnu.org/licenses/.
 */
 
+#include <algorithm>
 #include <cassert>
 #include <chrono>
 #include <dlfcn.h>
@@ -501,6 +502,61 @@ namespace Platform
         // TODO
     }
 
+    struct MPWaitStatistics
+    {
+        u64 Calls = 0;
+        u64 Incomplete = 0;
+        u64 TotalUs = 0;
+        u64 MaxUs = 0;
+    };
+
+    MPWaitStatistics hostWaitStatistics;
+    MPWaitStatistics replyWaitStatistics;
+    std::chrono::steady_clock::time_point waitStatisticsWindowStart;
+    bool waitStatisticsWindowStarted = false;
+
+    void RecordMPWait(MPWaitStatistics& statistics, bool incomplete, std::chrono::steady_clock::time_point start)
+    {
+        if (MPInterface::GetType() != MPInterface_LAN)
+            return;
+
+        auto now = std::chrono::steady_clock::now();
+        u64 durationUs = std::chrono::duration_cast<std::chrono::microseconds>(now - start).count();
+        statistics.Calls++;
+        statistics.Incomplete += incomplete;
+        statistics.TotalUs += durationUs;
+        statistics.MaxUs = std::max(statistics.MaxUs, durationUs);
+
+        if (!waitStatisticsWindowStarted)
+        {
+            waitStatisticsWindowStart = now;
+            waitStatisticsWindowStarted = true;
+            return;
+        }
+
+        if (now - waitStatisticsWindowStart < std::chrono::seconds(10))
+            return;
+
+        double hostAverageMs = hostWaitStatistics.Calls ? hostWaitStatistics.TotalUs / (hostWaitStatistics.Calls * 1000.0) : 0.0;
+        double replyAverageMs = replyWaitStatistics.Calls ? replyWaitStatistics.TotalUs / (replyWaitStatistics.Calls * 1000.0) : 0.0;
+        Log(LogLevel::Info,
+            "LAN wait stats: host calls=%llu incomplete=%llu total=%llums avg=%.2fms max=%.2fms; replies calls=%llu incomplete=%llu total=%llums avg=%.2fms max=%.2fms\n",
+            (unsigned long long)hostWaitStatistics.Calls,
+            (unsigned long long)hostWaitStatistics.Incomplete,
+            (unsigned long long)(hostWaitStatistics.TotalUs / 1000),
+            hostAverageMs,
+            hostWaitStatistics.MaxUs / 1000.0,
+            (unsigned long long)replyWaitStatistics.Calls,
+            (unsigned long long)replyWaitStatistics.Incomplete,
+            (unsigned long long)(replyWaitStatistics.TotalUs / 1000),
+            replyAverageMs,
+            replyWaitStatistics.MaxUs / 1000.0);
+
+        hostWaitStatistics = {};
+        replyWaitStatistics = {};
+        waitStatisticsWindowStart = now;
+    }
+
     void MP_Begin(void* userdata)
     {
         auto emulatorInstance = (MelonDSAndroid::MelonInstance*) userdata;
@@ -546,13 +602,19 @@ namespace Platform
     int MP_RecvHostPacket(u8* data, u64* timestamp, void* userdata)
     {
         auto emulatorInstance = (MelonDSAndroid::MelonInstance*) userdata;
-        return MPInterface::Get().RecvHostPacket(emulatorInstance->getInstanceId(), data, timestamp);
+        auto waitStart = std::chrono::steady_clock::now();
+        int result = MPInterface::Get().RecvHostPacket(emulatorInstance->getInstanceId(), data, timestamp);
+        RecordMPWait(hostWaitStatistics, result == 0, waitStart);
+        return result;
     }
 
     u16 MP_RecvReplies(u8* data, u64 timestamp, u16 aidmask, void* userdata)
     {
         auto emulatorInstance = (MelonDSAndroid::MelonInstance*) userdata;
-        return MPInterface::Get().RecvReplies(emulatorInstance->getInstanceId(), data, timestamp, aidmask);
+        auto waitStart = std::chrono::steady_clock::now();
+        u16 result = MPInterface::Get().RecvReplies(emulatorInstance->getInstanceId(), data, timestamp, aidmask);
+        RecordMPWait(replyWaitStatistics, (result & aidmask) != aidmask, waitStart);
+        return result;
     }
 
     int Net_SendPacket(u8* data, int len, void* userdata)
