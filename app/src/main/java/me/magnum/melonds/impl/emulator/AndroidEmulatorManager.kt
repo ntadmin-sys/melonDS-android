@@ -133,6 +133,7 @@ class AndroidEmulatorManager(
             } else {
                 messageQueue.start()
                 MelonEmulator.setupCheats(cheats.toTypedArray())
+                MultiplayerManager.onEmulatorStart(context, emulatorConfiguration.multiplayerConfiguration.mode)
                 MelonEmulator.startEmulation()
                 verifyMultiplayerSession(emulatorConfiguration)
 
@@ -153,6 +154,7 @@ class AndroidEmulatorManager(
                 FirmwareLaunchResult.LaunchFailed(result)
             } else {
                 messageQueue.start()
+                MultiplayerManager.onEmulatorStart(context, emulatorConfiguration.multiplayerConfiguration.mode)
                 MelonEmulator.startEmulation()
                 FirmwareLaunchResult.LaunchSuccessful
             }
@@ -230,12 +232,14 @@ class AndroidEmulatorManager(
 
     override fun stopEmulator() {
         MelonEmulator.stopEmulation()
+        MultiplayerManager.onEmulatorStop()
         cameraManager.stopCurrentCameraSource()
         messageQueue.stop()
         exportDsiSdCardFolder(flushCore = false, clearPendingFolder = true)
     }
 
     override fun cleanEmulator() {
+        MultiplayerManager.onEmulatorStop()
         cameraManager.dispose()
         messageQueue.cleanup()
     }

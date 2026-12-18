@@ -2,6 +2,7 @@ package me.magnum.melonds
 
 import android.content.Context
 import android.net.wifi.WifiManager
+import me.magnum.melonds.domain.model.MultiplayerMode
 
 /**
  * Exposes the local multiplayer session discovery to the settings UI.
@@ -34,6 +35,7 @@ object MultiplayerManager {
     external fun nativeStopDiscovery()
 
     private var multicastLock: WifiManager.MulticastLock? = null
+    private var highPerformanceLock: WifiManager.WifiLock? = null
 
     /**
      * Starts discovery and holds a multicast lock so broadcast packets reach the app.
@@ -58,6 +60,33 @@ object MultiplayerManager {
             2 -> SessionState.CLIENT
             else -> SessionState.INACTIVE
         }
+    }
+
+    @Synchronized
+    fun onEmulatorStart(context: Context, mode: MultiplayerMode) {
+        if (mode != MultiplayerMode.LAN_HOST &&
+            mode != MultiplayerMode.LAN_CLIENT
+        ) {
+            return
+        }
+
+        if (highPerformanceLock?.isHeld == true)
+            return
+
+        val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
+        highPerformanceLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "melonDS-multiplayer").apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+    }
+
+    @Synchronized
+    fun onEmulatorStop() {
+        highPerformanceLock?.let {
+            if (it.isHeld)
+                it.release()
+        }
+        highPerformanceLock = null
     }
 
     /**
