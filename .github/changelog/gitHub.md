@@ -1,4 +1,8 @@
 **Changelog:**  
+2.2.1
+* Keep the configuration classes read by native code and the Gson-persisted background model from being obfuscated
+* Fix backgrounds not surviving an app restart in release builds
+
 2.2.0
 * Add DSi SD card folder sync: pick a directory and changes are imported on boot and exported on exit
 * Show a toast when a LAN session fails to start or join, and hide full sessions from discovery

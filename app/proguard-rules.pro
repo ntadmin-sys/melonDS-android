@@ -22,6 +22,8 @@
 
 -keepclassmembers enum * { *; }
 
+# Classes and members accessed from native code by name. The JNI layer resolves
+# them through FindClass/GetFieldID, so obfuscation would break emulator startup.
 -keep class me.magnum.melonds.domain.model.RendererConfiguration { *; }
 -keep class me.magnum.melonds.domain.model.FirmwareConfiguration { *; }
 -keep class me.magnum.melonds.domain.model.EmulatorConfiguration { *; }
@@ -47,6 +49,10 @@
     public int open(java.lang.String, java.lang.String);
 }
 -keep interface me.magnum.melonds.common.camera.DSiCameraSource { *; }
+
+# Domain models persisted with Gson. Gson maps JSON keys to field names, so the
+# class and its fields must keep their original names or saved data is lost.
+-keep class me.magnum.melonds.domain.model.Background { *; }
 
 # Migration fields. These rules are required for migrations to work properly
 -keep,allowobfuscation class me.magnum.melonds.migrations.legacy.** { *; }
