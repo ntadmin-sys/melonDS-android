@@ -1,4 +1,9 @@
 **Changelog:**  
+2.4.0
+* Update the melonDS core to upstream master and port the latest renderer to OpenGL ES
+* Adapt software and OpenGL frame presentation and screenshots to the new renderer API
+* Update BIOS and DSi parameter handling for the new core
+
 2.3.0
 * Sync the DSi SD card folder while the emulator is paused instead of only on exit
 * Propagate file deletions between the SD card and the synced folder
