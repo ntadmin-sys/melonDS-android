@@ -33,6 +33,9 @@
 -keep class me.magnum.melonds.domain.model.Cheat { *; }
 -keep class me.magnum.melonds.domain.model.DSiWareTitle { *; }
 -keep class me.magnum.melonds.domain.model.VideoRenderer { *; }
+-keep class me.magnum.melonds.domain.model.MultiplayerConfiguration { *; }
+-keep class me.magnum.melonds.domain.model.MultiplayerMode { *; }
+-keep class me.magnum.melonds.domain.model.DsiSdCardConfiguration { *; }
 -keep class me.magnum.melonds.domain.model.retroachievements.RASimpleAchievement { *; }
 -keep class me.magnum.melonds.domain.model.retroachievements.RASimpleLeaderboard { *; }
 -keep class me.magnum.melonds.domain.model.retroachievements.RASimpleRuntimeAchievement { *; }
