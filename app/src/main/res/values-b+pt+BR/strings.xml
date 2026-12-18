@@ -340,6 +340,11 @@
         <item>HQ4X</item>
         <item>Quilez</item>
         <item>LCD</item>
+        <item>Linhas de varredura</item>
+        <item>Super Eagle</item>
+        <item>FXAA</item>
+        <item>CRT</item>
+        <item>Matriz de pontos</item>
     </string-array>
 
     <string-array name="audio_interpolation_options">

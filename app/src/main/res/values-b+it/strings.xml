@@ -451,6 +451,11 @@
         <item>HQ4X</item>
         <item>Quilez</item>
         <item>LCD</item>
+        <item>Linee di scansione</item>
+        <item>Super Eagle</item>
+        <item>FXAA</item>
+        <item>CRT</item>
+        <item>Matrice di punti</item>
     </string-array>
 
     <string-array name="dsi_camera_source_options">
