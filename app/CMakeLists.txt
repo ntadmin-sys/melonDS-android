@@ -15,6 +15,8 @@ set(FAAD2 ${ANDROID-CPP}/faad2)
 set(RCHEEVOS ${ANDROID-CPP}/rcheevos)
 
 add_subdirectory(${CORE-LIB} ./melonDS-android-lib)
+# NDK 的 GLES 头文件未定义上游使用的桌面像素格式常量。
+target_compile_definitions(core PRIVATE GL_UNSIGNED_SHORT_1_5_5_5_REV=0x8366)
 add_subdirectory(${OBOE} ./oboe)
 add_subdirectory(${FAAD2} ./faad2)
 add_subdirectory(${RCHEEVOS} ./rcheevos)
