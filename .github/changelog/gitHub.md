@@ -1,4 +1,9 @@
 **Changelog:**  
+2.3.0
+* Sync the DSi SD card folder while the emulator is paused instead of only on exit
+* Propagate file deletions between the SD card and the synced folder
+* Translate the multiplayer, DSi SD card and button skin options into French, Spanish, Italian, Indonesian, Russian and Brazilian Portuguese
+
 2.2.1
 * Keep the configuration classes read by native code and the Gson-persisted background model from being obfuscated
 * Fix backgrounds not surviving an app restart in release builds
