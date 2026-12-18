@@ -1,4 +1,9 @@
 **Changelog:**  
+2.2.0
+* Add DSi SD card folder sync: pick a directory and changes are imported on boot and exported on exit
+* Show a toast when a LAN session fails to start or join, and hide full sessions from discovery
+* Backport DSi SD card and NWifi fixes from upstream melonDS
+
 2.1.0
 * Add local multiplayer with LAN host/join sessions and session discovery
 * Add DSi SD card support with configurable image, size and read-only mode
