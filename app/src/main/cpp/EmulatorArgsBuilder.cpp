@@ -20,7 +20,7 @@ std::unique_ptr<ARM9BIOSImage> loadARM9BIOS(const EmulatorConfiguration& configu
 {
     if (configuration.userInternalFirmwareAndBios)
     {
-        return std::make_unique<ARM9BIOSImage>(bios_arm9_bin);
+        return std::make_unique<ARM9BIOSImage>(FreeBIOSGetNtrArm9());
     }
 
     std::string path = configuration.dsBios9Path;
@@ -43,7 +43,7 @@ std::unique_ptr<ARM7BIOSImage> loadARM7BIOS(const EmulatorConfiguration& configu
 {
     if (configuration.userInternalFirmwareAndBios)
     {
-        return std::make_unique<ARM7BIOSImage>(bios_arm7_bin);
+        return std::make_unique<ARM7BIOSImage>(FreeBIOSGetNtrArm7());
     }
 
     std::string path = configuration.dsBios7Path;
@@ -489,11 +489,10 @@ std::optional<std::unique_ptr<NDSArgs>> BuildArgsFromConfiguration(const Emulato
             std::move(*nand),
             std::move(sdcard),
             false,
-            true,
         };
 
         std::unique_ptr<DSiArgs> uniqueArgs = std::make_unique<DSiArgs>(std::move(_dsiArgs));
-        return uniqueArgs;
+        return std::unique_ptr<NDSArgs>(std::move(uniqueArgs));
     }
     else
     {
