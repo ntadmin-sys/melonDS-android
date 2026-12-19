@@ -2,6 +2,7 @@ package me.magnum.melonds
 
 import android.content.Context
 import android.net.wifi.WifiManager
+import android.util.Log
 import me.magnum.melonds.domain.model.MultiplayerMode
 
 /**
@@ -74,17 +75,27 @@ object MultiplayerManager {
             return
 
         val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
-        highPerformanceLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "melonDS-multiplayer").apply {
-            setReferenceCounted(false)
-            acquire()
+        // 该锁只是降低延迟的优化手段，获取失败不能影响游戏启动
+        highPerformanceLock = try {
+            wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "melonDS-multiplayer").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        } catch (e: Exception) {
+            Log.w("MultiplayerManager", "Failed to acquire high performance Wi-Fi lock", e)
+            null
         }
     }
 
     @Synchronized
     fun onEmulatorStop() {
         highPerformanceLock?.let {
-            if (it.isHeld)
-                it.release()
+            try {
+                if (it.isHeld)
+                    it.release()
+            } catch (e: Exception) {
+                Log.w("MultiplayerManager", "Failed to release high performance Wi-Fi lock", e)
+            }
         }
         highPerformanceLock = null
     }
