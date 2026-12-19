@@ -7,6 +7,7 @@ import android.hardware.display.DisplayManager
 import android.hardware.input.InputManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Debug
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
@@ -185,6 +186,14 @@ class EmulatorActivity : AppCompatActivity() {
             if (unresponsiveMs >= 6000) {
                 val mainThread = mainLooper.thread
                 Log.e("melonDS-ANR", "Main thread unresponsive for ${unresponsiveMs}ms, state=${mainThread.state}")
+                val runtime = Runtime.getRuntime()
+                Log.e(
+                    "melonDS-ANR",
+                    "Memory: javaUsed=${(runtime.totalMemory() - runtime.freeMemory()) / 1048576}MB " +
+                        "javaMax=${runtime.maxMemory() / 1048576}MB " +
+                        "nativeAllocated=${Debug.getNativeHeapAllocatedSize() / 1048576}MB " +
+                        "pss=${Debug.getPss() / 1024}MB"
+                )
                 mainThread.stackTrace.forEach {
                     Log.e("melonDS-ANR", " at $it")
                 }
