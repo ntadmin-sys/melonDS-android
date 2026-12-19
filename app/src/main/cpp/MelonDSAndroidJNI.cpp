@@ -76,6 +76,38 @@ void setEmulationStage(EmulationStage stage)
 }
 }
 
+enum class PresentationStage {
+    WaitForFrame,
+    DestroyPresentFence,
+    WaitRenderFence,
+    RenderCallback,
+    CreatePresentFence,
+};
+
+static std::atomic<PresentationStage> currentPresentationStage{PresentationStage::WaitForFrame};
+static std::atomic<uint64_t> presentationActivity{0};
+static std::atomic_bool presentationStarted = false;
+static std::atomic_bool presentationInCall = false;
+
+static void setPresentationStage(PresentationStage stage)
+{
+    currentPresentationStage.store(stage, std::memory_order_relaxed);
+    presentationActivity.fetch_add(1, std::memory_order_relaxed);
+}
+
+static const char* getPresentationStageName(PresentationStage stage)
+{
+    switch (stage)
+    {
+        case PresentationStage::WaitForFrame: return "wait for frame";
+        case PresentationStage::DestroyPresentFence: return "destroy present fence";
+        case PresentationStage::WaitRenderFence: return "wait render fence";
+        case PresentationStage::RenderCallback: return "Android render callback / swapBuffers";
+        case PresentationStage::CreatePresentFence: return "create present fence";
+    }
+    return "unknown";
+}
+
 static const char* getEmulationStageName(MelonDSAndroid::EmulationStage stage)
 {
     using MelonDSAndroid::EmulationStage;
@@ -100,33 +132,72 @@ static const char* getEmulationStageName(MelonDSAndroid::EmulationStage stage)
 static void* emulationWatchdog(void*)
 {
     pthread_setname_np(pthread_self(), "EmuWatchdog");
-    uint64_t lastActivity = MelonDSAndroid::emulationActivity.load(std::memory_order_relaxed);
-    int stalledSeconds = 0;
+    LOG_INFO("melonDS-ANR", "Native emulation and presentation watchdog active");
+
+    uint64_t lastEmulationActivity = MelonDSAndroid::emulationActivity.load(std::memory_order_relaxed);
+    uint64_t lastPresentationActivity = presentationActivity.load(std::memory_order_relaxed);
+    int emulationStalledSeconds = 0;
+    int presentationStalledSeconds = 0;
 
     while (emuWatchdogRunning.load(std::memory_order_relaxed))
     {
         sleep(1);
         if (!started || isThreadReallyPaused.load(std::memory_order_relaxed))
         {
-            lastActivity = MelonDSAndroid::emulationActivity.load(std::memory_order_relaxed);
-            stalledSeconds = 0;
+            lastEmulationActivity = MelonDSAndroid::emulationActivity.load(std::memory_order_relaxed);
+            lastPresentationActivity = presentationActivity.load(std::memory_order_relaxed);
+            emulationStalledSeconds = 0;
+            presentationStalledSeconds = 0;
             continue;
         }
 
-        uint64_t activity = MelonDSAndroid::emulationActivity.load(std::memory_order_relaxed);
-        if (activity != lastActivity)
+        uint64_t emulationActivity = MelonDSAndroid::emulationActivity.load(std::memory_order_relaxed);
+        bool emulationAdvanced = emulationActivity != lastEmulationActivity;
+        if (emulationAdvanced)
         {
-            lastActivity = activity;
-            stalledSeconds = 0;
+            lastEmulationActivity = emulationActivity;
+            emulationStalledSeconds = 0;
+        }
+        else
+        {
+            emulationStalledSeconds++;
+            if (emulationStalledSeconds >= 5 && emulationStalledSeconds % 5 == 0)
+            {
+                auto stage = MelonDSAndroid::currentEmulationStage.load(std::memory_order_relaxed);
+                LOG_ERROR("melonDS-ANR", "Native emulation stalled for %ds at %s (activity=%llu)",
+                          emulationStalledSeconds, getEmulationStageName(stage), (unsigned long long)emulationActivity);
+            }
+        }
+
+        if (!presentationStarted.load(std::memory_order_relaxed))
+        {
+            presentationStalledSeconds = 0;
             continue;
         }
 
-        stalledSeconds++;
-        if (stalledSeconds >= 5 && stalledSeconds % 5 == 0)
+        uint64_t currentPresentationActivity = presentationActivity.load(std::memory_order_relaxed);
+        if (currentPresentationActivity != lastPresentationActivity)
         {
-            auto stage = MelonDSAndroid::currentEmulationStage.load(std::memory_order_relaxed);
-            LOG_ERROR("melonDS-ANR", "Native emulation stalled for %ds at %s (activity=%llu)",
-                      stalledSeconds, getEmulationStageName(stage), (unsigned long long)activity);
+            lastPresentationActivity = currentPresentationActivity;
+            presentationStalledSeconds = 0;
+            continue;
+        }
+
+        presentationStalledSeconds++;
+        if (presentationStalledSeconds >= 5 && presentationStalledSeconds % 5 == 0)
+        {
+            if (presentationInCall.load(std::memory_order_relaxed))
+            {
+                auto stage = currentPresentationStage.load(std::memory_order_relaxed);
+                LOG_ERROR("melonDS-ANR", "Frame presentation stalled for %ds at %s (activity=%llu)",
+                          presentationStalledSeconds, getPresentationStageName(stage),
+                          (unsigned long long)currentPresentationActivity);
+            }
+            else if (emulationAdvanced)
+            {
+                LOG_ERROR("melonDS-ANR", "Frame presentation has not been scheduled for %ds while emulation is advancing",
+                          presentationStalledSeconds);
+            }
         }
     }
 
@@ -326,6 +397,9 @@ Java_me_magnum_melonds_MelonEmulator_startEmulation(JNIEnv* env, jobject thiz)
     pthread_mutex_init(&emuThreadMutex, NULL);
     pthread_cond_init(&emuThreadCond, NULL);
     MelonDSAndroid::setEmulationStage(MelonDSAndroid::EmulationStage::Startup);
+    presentationStarted = false;
+    presentationInCall = false;
+    presentationActivity = 0;
     emuWatchdogRunning = true;
     pthread_create(&emuThread, NULL, emulate, NULL);
     pthread_setname_np(emuThread, "EmulatorThread");
@@ -339,6 +413,10 @@ Java_me_magnum_melonds_MelonEmulator_startEmulation(JNIEnv* env, jobject thiz)
 JNIEXPORT void JNICALL
 Java_me_magnum_melonds_MelonEmulator_presentFrame(JNIEnv* env, jobject thiz, jlong deadlineNs, jobject renderFrameCallback)
 {
+    presentationStarted = true;
+    presentationInCall = true;
+    setPresentationStage(PresentationStage::WaitForFrame);
+
     jclass presentFrameWrapperClass = env->GetObjectClass(renderFrameCallback);
     jmethodID renderFrameMethodId = env->GetMethodID(presentFrameWrapperClass, "renderFrame", "(ZI)V");
 
@@ -356,6 +434,7 @@ Java_me_magnum_melonds_MelonEmulator_presentFrame(JNIEnv* env, jobject thiz, jlo
     Frame* presentationFrame = MelonDSAndroid::getPresentationFrame(deadlineTime);
     EGLDisplay currentDisplay = eglGetCurrentDisplay();
 
+    setPresentationStage(PresentationStage::DestroyPresentFence);
     if (presentationFrame != nullptr && presentationFrame->presentFence)
     {
         eglDestroySyncKHR(currentDisplay, presentationFrame->presentFence);
@@ -364,15 +443,22 @@ Java_me_magnum_melonds_MelonEmulator_presentFrame(JNIEnv* env, jobject thiz, jlo
 
     if (presentationFrame != nullptr)
     {
+        setPresentationStage(PresentationStage::WaitRenderFence);
         eglWaitSyncKHR(currentDisplay, presentationFrame->renderFence, 0);
+        setPresentationStage(PresentationStage::RenderCallback);
         env->CallVoidMethod(renderFrameCallback, renderFrameMethodId, true, (jint) presentationFrame->frameTexture);
+        setPresentationStage(PresentationStage::CreatePresentFence);
         EGLSyncKHR presentFence = eglCreateSyncKHR(currentDisplay, EGL_SYNC_FENCE_KHR, nullptr);
         presentationFrame->presentFence = presentFence;
     }
     else
     {
+        setPresentationStage(PresentationStage::RenderCallback);
         env->CallVoidMethod(renderFrameCallback, renderFrameMethodId, false, 0);
     }
+
+    presentationInCall = false;
+    presentationActivity.fetch_add(1, std::memory_order_relaxed);
 }
 
 JNIEXPORT jfloat JNICALL
