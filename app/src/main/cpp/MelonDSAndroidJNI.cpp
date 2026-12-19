@@ -62,6 +62,7 @@ MelonDSAndroidCameraHandler* androidCameraHandler;
 
 static const int64_t FRAME_DURATION_60FPS_NS = 16666666;
 static const int64_t FRAME_DURATION_1000FPS_NS = 1000000; // 1ms. Used as frame time when fast-forward is enabled
+static const EGLint RENDER_FENCE_TIMEOUT_NS = 100 * 1000 * 1000; // 100ms
 ThreadSafePerformanceHintSession* performanceHintSession = nullptr;
 
 namespace MelonDSAndroid
@@ -444,7 +445,10 @@ Java_me_magnum_melonds_MelonEmulator_presentFrame(JNIEnv* env, jobject thiz, jlo
     if (presentationFrame != nullptr)
     {
         setPresentationStage(PresentationStage::WaitRenderFence);
-        eglWaitSyncKHR(currentDisplay, presentationFrame->renderFence, 0);
+        // Bounded wait: a stalled render fence must not block this thread forever
+        EGLint fenceWaitResult = eglClientWaitSyncKHR(currentDisplay, presentationFrame->renderFence, 0, RENDER_FENCE_TIMEOUT_NS);
+        if (fenceWaitResult == EGL_TIMEOUT_EXPIRED_KHR)
+            LOG_WARN("melonDS-ANR", "Render fence timed out during presentation, continuing");
         setPresentationStage(PresentationStage::RenderCallback);
         env->CallVoidMethod(renderFrameCallback, renderFrameMethodId, true, (jint) presentationFrame->frameTexture);
         setPresentationStage(PresentationStage::CreatePresentFence);

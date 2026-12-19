@@ -29,6 +29,12 @@ namespace MelonDSAndroid
 const int kRewindBufferSize = 1024 * 1024 * 20; // Use 20MB per savestate
 const int kRewindScreenshotSize = 256 * 384 * 4;
 
+// Upper bound for waiting on the display fence. A fence that never signals must not
+// stall the emulation thread, so the wait is capped instead of blocking forever.
+constexpr EGLint kPresentFenceTimeoutNs = 100 * 1000 * 1000;
+
+static int presentFenceTimeouts = 0;
+
 MelonInstance::MelonInstance(int instanceId, std::shared_ptr<EmulatorConfiguration> configuration, std::unique_ptr<melonDS::NDSArgs> args, std::shared_ptr<Net> net, std::unique_ptr<ScreenshotRenderer> screenshotRenderer, int consoleType) :
     instanceId(instanceId),
     currentConfiguration(configuration),
@@ -327,11 +333,23 @@ u32 MelonInstance::runFrame()
         renderFrame->renderFence = 0;
     }
 
-    // Ensure presentation is finished
+    // Ensure presentation is finished.
+    // The wait must be bounded: if the compositor stops signalling the fence (surface
+    // recreation, app switching, driver hiccup) an unbounded wait would freeze the
+    // emulation thread forever.
     setEmulationStage(EmulationStage::WaitPresentFence);
     if (renderFrame->presentFence)
     {
-        eglWaitSyncKHR(currentDisplay, renderFrame->presentFence, 0);
+        const EGLint waitResult = eglClientWaitSyncKHR(currentDisplay, renderFrame->presentFence, 0, kPresentFenceTimeoutNs);
+        if (waitResult == EGL_TIMEOUT_EXPIRED_KHR)
+        {
+            if (++presentFenceTimeouts % 60 == 1)
+                Platform::Log(Platform::LogLevel::Warn, "Frame presentation fence timed out, continuing\n");
+        }
+        else
+        {
+            presentFenceTimeouts = 0;
+        }
     }
 
     // Validate frame after ensuring that the frame has finished presenting
