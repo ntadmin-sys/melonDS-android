@@ -8,6 +8,9 @@ import android.hardware.input.InputManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.HandlerThread
+import android.os.SystemClock
+import android.util.Log
 import android.view.Display
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -167,6 +170,29 @@ class EmulatorActivity : AppCompatActivity() {
     private var presentation: ExternalPresentation? = null
 
     private lateinit var handler: Handler
+    private val anrWatchdogThread = HandlerThread("MainThreadWatchdog")
+    private lateinit var anrWatchdogHandler: Handler
+    @Volatile private var mainThreadHeartbeatMs = 0L
+    private val mainThreadHeartbeatRunnable = object : Runnable {
+        override fun run() {
+            mainThreadHeartbeatMs = SystemClock.uptimeMillis()
+            handler.postDelayed(this, 1000)
+        }
+    }
+    private val anrWatchdogRunnable = object : Runnable {
+        override fun run() {
+            val unresponsiveMs = SystemClock.uptimeMillis() - mainThreadHeartbeatMs
+            if (unresponsiveMs >= 6000) {
+                val mainThread = mainLooper.thread
+                Log.e("melonDS-ANR", "Main thread unresponsive for ${unresponsiveMs}ms, state=${mainThread.state}")
+                mainThread.stackTrace.forEach {
+                    Log.e("melonDS-ANR", " at $it")
+                }
+                mainThreadHeartbeatMs = SystemClock.uptimeMillis()
+            }
+            anrWatchdogHandler.postDelayed(this, 2000)
+        }
+    }
     private val displayListener = object : DisplayManager.DisplayListener {
 
         override fun onDisplayAdded(displayId: Int) {
@@ -285,6 +311,11 @@ class EmulatorActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         handler = Handler(mainLooper)
+        mainThreadHeartbeatMs = SystemClock.uptimeMillis()
+        anrWatchdogThread.start()
+        anrWatchdogHandler = Handler(anrWatchdogThread.looper)
+        handler.post(mainThreadHeartbeatRunnable)
+        anrWatchdogHandler.post(anrWatchdogRunnable)
         lifecycleOwnerProvider.setCurrentLifecycleOwner(this)
         binding = ActivityEmulatorBinding.inflate(layoutInflater)
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -1043,6 +1074,9 @@ class EmulatorActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        handler.removeCallbacks(mainThreadHeartbeatRunnable)
+        anrWatchdogHandler.removeCallbacks(anrWatchdogRunnable)
+        anrWatchdogThread.quitSafely()
         emulatorMotionManager.stop()
         frameRenderCoordinator.stop()
         presentation?.dismiss()
