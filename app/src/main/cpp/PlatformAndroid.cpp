@@ -26,6 +26,7 @@
 #include <string>
 #include <semaphore.h>
 #include <pthread.h>
+#include <time.h>
 #include <unistd.h>
 #include "pcap/pcap.h"
 #include "Platform.h"
@@ -397,10 +398,15 @@ namespace Platform
         }
         else
         {
-            timespec timeout {
-                .tv_sec = 0,
-                .tv_nsec = timeout_ms * 1000000
-            };
+            timespec timeout {};
+            clock_gettime(CLOCK_REALTIME, &timeout);
+            timeout.tv_sec += timeout_ms / 1000;
+            timeout.tv_nsec += (timeout_ms % 1000) * 1000000L;
+            if (timeout.tv_nsec >= 1000000000L)
+            {
+                timeout.tv_sec++;
+                timeout.tv_nsec -= 1000000000L;
+            }
 
             int waitResult = 0;
             while (semaphore->val == 0 && waitResult == 0)
@@ -417,6 +423,7 @@ namespace Platform
             }
         }
 
+        pthread_mutex_unlock(&semaphore->mutex);
         return result;
     }
 
