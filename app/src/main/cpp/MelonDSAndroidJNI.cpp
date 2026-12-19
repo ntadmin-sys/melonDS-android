@@ -1,6 +1,8 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <jni.h>
+#include <atomic>
+#include <cstdint>
 #include <string>
 #include <sstream>
 #include <stdlib.h>
@@ -10,6 +12,7 @@
 #include <time.h>
 #include <MelonDS.h>
 #include <MelonDSAudio.h>
+#include <MelonLog.h>
 #include <RomGbaSlotConfig.h>
 #include <android/asset_manager_jni.h>
 #include "UriFileHandler.h"
@@ -37,13 +40,16 @@ void* emulate(void*);
 MelonDSAndroid::RomGbaSlotConfig* buildGbaSlotConfig(GbaSlotType slotType, const char* romPath, const char* savePath);
 
 pthread_t emuThread;
+pthread_t emuWatchdogThread;
 pthread_mutex_t emuThreadMutex;
 pthread_cond_t emuThreadCond;
 
 bool started = false;
+bool emuWatchdogStarted = false;
 bool stop;
 bool paused;
 std::atomic_bool isThreadReallyPaused = false;
+std::atomic_bool emuWatchdogRunning = false;
 int observedFrames = 0;
 float fps = 0;
 int targetFps;
@@ -57,6 +63,75 @@ MelonDSAndroidCameraHandler* androidCameraHandler;
 static const int64_t FRAME_DURATION_60FPS_NS = 16666666;
 static const int64_t FRAME_DURATION_1000FPS_NS = 1000000; // 1ms. Used as frame time when fast-forward is enabled
 ThreadSafePerformanceHintSession* performanceHintSession = nullptr;
+
+namespace MelonDSAndroid
+{
+static std::atomic<EmulationStage> currentEmulationStage{EmulationStage::Startup};
+static std::atomic<uint64_t> emulationActivity{0};
+
+void setEmulationStage(EmulationStage stage)
+{
+    currentEmulationStage.store(stage, std::memory_order_relaxed);
+    emulationActivity.fetch_add(1, std::memory_order_relaxed);
+}
+}
+
+static const char* getEmulationStageName(MelonDSAndroid::EmulationStage stage)
+{
+    using MelonDSAndroid::EmulationStage;
+    switch (stage)
+    {
+        case EmulationStage::Startup: return "startup";
+        case EmulationStage::MultiplayerProcess: return "multiplayer process";
+        case EmulationStage::RendererUpdate: return "renderer update";
+        case EmulationStage::GetRenderFrame: return "get render frame";
+        case EmulationStage::WaitPresentFence: return "wait present fence";
+        case EmulationStage::ShaderCompile: return "shader compile";
+        case EmulationStage::RunFrame: return "core RunFrame";
+        case EmulationStage::RetroAchievements: return "RetroAchievements update";
+        case EmulationStage::FrameUpload: return "frame upload";
+        case EmulationStage::SaveFlush: return "save flush";
+        case EmulationStage::RewindCapture: return "rewind capture";
+        case EmulationStage::FramePacing: return "frame pacing";
+    }
+    return "unknown";
+}
+
+static void* emulationWatchdog(void*)
+{
+    pthread_setname_np(pthread_self(), "EmuWatchdog");
+    uint64_t lastActivity = MelonDSAndroid::emulationActivity.load(std::memory_order_relaxed);
+    int stalledSeconds = 0;
+
+    while (emuWatchdogRunning.load(std::memory_order_relaxed))
+    {
+        sleep(1);
+        if (!started || isThreadReallyPaused.load(std::memory_order_relaxed))
+        {
+            lastActivity = MelonDSAndroid::emulationActivity.load(std::memory_order_relaxed);
+            stalledSeconds = 0;
+            continue;
+        }
+
+        uint64_t activity = MelonDSAndroid::emulationActivity.load(std::memory_order_relaxed);
+        if (activity != lastActivity)
+        {
+            lastActivity = activity;
+            stalledSeconds = 0;
+            continue;
+        }
+
+        stalledSeconds++;
+        if (stalledSeconds >= 5 && stalledSeconds % 5 == 0)
+        {
+            auto stage = MelonDSAndroid::currentEmulationStage.load(std::memory_order_relaxed);
+            LOG_ERROR("melonDS-ANR", "Native emulation stalled for %ds at %s (activity=%llu)",
+                      stalledSeconds, getEmulationStageName(stage), (unsigned long long)activity);
+        }
+    }
+
+    return nullptr;
+}
 
 extern "C"
 {
@@ -250,10 +325,15 @@ Java_me_magnum_melonds_MelonEmulator_startEmulation(JNIEnv* env, jobject thiz)
 
     pthread_mutex_init(&emuThreadMutex, NULL);
     pthread_cond_init(&emuThreadCond, NULL);
+    MelonDSAndroid::setEmulationStage(MelonDSAndroid::EmulationStage::Startup);
+    emuWatchdogRunning = true;
     pthread_create(&emuThread, NULL, emulate, NULL);
     pthread_setname_np(emuThread, "EmulatorThread");
 
     started = true;
+    emuWatchdogStarted = pthread_create(&emuWatchdogThread, NULL, emulationWatchdog, NULL) == 0;
+    if (!emuWatchdogStarted)
+        emuWatchdogRunning = false;
 }
 
 JNIEXPORT void JNICALL
@@ -486,6 +566,12 @@ Java_me_magnum_melonds_MelonEmulator_stopEmulation(JNIEnv* env, jobject thiz)
         pthread_mutex_unlock(&emuThreadMutex);
 
         pthread_join(emuThread, NULL);
+        if (emuWatchdogStarted)
+        {
+            emuWatchdogRunning = false;
+            pthread_join(emuWatchdogThread, NULL);
+            emuWatchdogStarted = false;
+        }
         pthread_mutex_destroy(&emuThreadMutex);
         pthread_cond_destroy(&emuThreadCond);
     }
@@ -671,6 +757,7 @@ void* emulate(void*)
         auto frameStart = std::chrono::steady_clock::now();
 
         u32 nLines = MelonDSAndroid::loop();
+        MelonDSAndroid::setEmulationStage(MelonDSAndroid::EmulationStage::FramePacing);
 
         auto frameDuration = std::chrono::steady_clock::now() - frameStart;
         if (performanceHintSession != nullptr)

@@ -246,6 +246,7 @@ namespace MelonDSAndroid
 
     u32 loop()
     {
+        setEmulationStage(EmulationStage::MultiplayerProcess);
         MPInterface::Get().Process();
         return instance->runFrame();
     }

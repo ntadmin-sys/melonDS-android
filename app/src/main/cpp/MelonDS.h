@@ -28,6 +28,23 @@ namespace MelonDSAndroid {
         FIRMWARE
     } RunMode;
 
+    enum class EmulationStage {
+        Startup,
+        MultiplayerProcess,
+        RendererUpdate,
+        GetRenderFrame,
+        WaitPresentFence,
+        ShaderCompile,
+        RunFrame,
+        RetroAchievements,
+        FrameUpload,
+        SaveFlush,
+        RewindCapture,
+        FramePacing,
+    };
+
+    void setEmulationStage(EmulationStage stage);
+
     extern OpenGLContext *openGlContext;
     extern AndroidFileHandler* fileHandler;
     extern AndroidCameraHandler* cameraHandler;

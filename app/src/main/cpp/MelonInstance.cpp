@@ -293,6 +293,7 @@ void MelonInstance::reset()
 
 u32 MelonInstance::runFrame()
 {
+    setEmulationStage(EmulationStage::RendererUpdate);
     if (isRenderConfigurationDirty)
     {
         updateRenderer();
@@ -315,6 +316,7 @@ u32 MelonInstance::runFrame()
     const int screenOutputHeight = 192 * scale;
     const int screenHeight = (192 + 1) * scale;
 
+    setEmulationStage(EmulationStage::GetRenderFrame);
     Frame* renderFrame = frameQueue.getRenderFrame();
 
     EGLDisplay currentDisplay = eglGetCurrentDisplay();
@@ -326,6 +328,7 @@ u32 MelonInstance::runFrame()
     }
 
     // Ensure presentation is finished
+    setEmulationStage(EmulationStage::WaitPresentFence);
     if (renderFrame->presentFence)
     {
         eglWaitSyncKHR(currentDisplay, renderFrame->presentFence, 0);
@@ -334,6 +337,7 @@ u32 MelonInstance::runFrame()
     // Validate frame after ensuring that the frame has finished presenting
     frameQueue.validateRenderFrame(renderFrame, screenWidth, screenHeight * 2);
 
+    setEmulationStage(EmulationStage::ShaderCompile);
     auto& renderer = nds->GPU.GetRenderer();
     [[unlikely]] if (renderer.NeedsShaderCompile())
     {
@@ -347,9 +351,12 @@ u32 MelonInstance::runFrame()
         while (renderer.NeedsShaderCompile());
     }
 
+    setEmulationStage(EmulationStage::RunFrame);
     u32 nLines = nds->RunFrame();
+    setEmulationStage(EmulationStage::RetroAchievements);
     retroAchievementsManager->FrameUpdate();
 
+    setEmulationStage(EmulationStage::FrameUpload);
     void* topBuffer = nullptr;
     void* bottomBuffer = nullptr;
     if (nds->GPU.GetFramebuffers(&topBuffer, &bottomBuffer))
@@ -405,6 +412,7 @@ u32 MelonInstance::runFrame()
         frameQueue.discardRenderedFrame(renderFrame);
     }
 
+    setEmulationStage(EmulationStage::SaveFlush);
     if (ndsSave)
         ndsSave->CheckFlush();
 
@@ -415,6 +423,7 @@ u32 MelonInstance::runFrame()
         firmwareSave->CheckFlush();
 
     frame++;
+    setEmulationStage(EmulationStage::RewindCapture);
     bool needsRewindCapture = rewindManager.ShouldCaptureState(frame);
     bool needsScreenshot = screenshotRenderer->isScreenshotPending();
 
