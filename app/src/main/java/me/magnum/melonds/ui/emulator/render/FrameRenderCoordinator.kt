@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Message
+import android.util.Log
 import me.magnum.melonds.MelonDSAndroidInterface
 import me.magnum.melonds.MelonEmulator
 import me.magnum.melonds.domain.model.render.PresentFrameWrapper
@@ -93,8 +94,15 @@ class FrameRenderCoordinator {
                     this.textureId = frameTextureId
                 }
 
+                // A failure in one surface (lost EGL context, surface recreation, bad
+                // buffer) must not kill the render loop: an uncaught exception would
+                // terminate this thread and permanently freeze the picture.
                 managedSurfaces.forEach {
-                    it.doFrame(glContext, presentFrameWrapper)
+                    try {
+                        it.doFrame(glContext, presentFrameWrapper)
+                    } catch (e: Exception) {
+                        Log.e("FrameRenderCoordinator", "Failed to draw frame on ${it::class.java.simpleName}", e)
+                    }
                 }
 
                 val renderDuration = System.nanoTime() - renderStart
@@ -105,11 +113,16 @@ class FrameRenderCoordinator {
         override fun onLooperPrepared() {
             handler = object : Handler(looper) {
                 override fun handleMessage(msg: Message) {
-                    when (msg.what) {
-                        MSG_RENDER_FRAME -> renderFrame(msg.data.getLong(MSG_RENDER_FRAME_FRAME_DEADLINE_NS))
-                        MSG_DESTROY_SURFACES -> destroySurfaces()
-                        MSG_STOP -> stopThread()
-                        MSG_RENDER_STRATEGY_SWITCH -> handleModeSwitch()
+                    try {
+                        when (msg.what) {
+                            MSG_RENDER_FRAME -> renderFrame(msg.data.getLong(MSG_RENDER_FRAME_FRAME_DEADLINE_NS))
+                            MSG_DESTROY_SURFACES -> destroySurfaces()
+                            MSG_STOP -> stopThread()
+                            MSG_RENDER_STRATEGY_SWITCH -> handleModeSwitch()
+                        }
+                    } catch (e: Exception) {
+                        // Keep this thread alive so rendering can recover on the next frame
+                        Log.e("FrameRenderCoordinator", "Frame render thread error (msg=${msg.what})", e)
                     }
                 }
             }
@@ -152,7 +165,11 @@ class FrameRenderCoordinator {
                 } else {
                     0L
                 }
-                MelonEmulator.presentFrame(deadline, frameRenderCallback)
+                try {
+                    MelonEmulator.presentFrame(deadline, frameRenderCallback)
+                } catch (e: Exception) {
+                    Log.e("FrameRenderCoordinator", "Failed to present frame", e)
+                }
             }
         }
 
