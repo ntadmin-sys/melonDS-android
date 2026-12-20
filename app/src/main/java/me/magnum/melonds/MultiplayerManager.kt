@@ -2,6 +2,7 @@ package me.magnum.melonds
 
 import android.content.Context
 import android.net.wifi.WifiManager
+import android.os.Build
 import android.util.Log
 import me.magnum.melonds.domain.model.MultiplayerMode
 
@@ -75,9 +76,17 @@ object MultiplayerManager {
             return
 
         val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
+        // WIFI_MODE_FULL_HIGH_PERF is a no-op from Android 10 onwards; only the
+        // low latency mode actually reduces the latency spikes that cause
+        // multiplayer frame drops.
+        val lockMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+        } else {
+            WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        }
         // 该锁只是降低延迟的优化手段，获取失败不能影响游戏启动
         highPerformanceLock = try {
-            wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "melonDS-multiplayer").apply {
+            wifiManager.createWifiLock(lockMode, "melonDS-multiplayer").apply {
                 setReferenceCounted(false)
                 acquire()
             }
