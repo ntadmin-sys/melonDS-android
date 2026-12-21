@@ -260,6 +260,10 @@
     <string name="multiplayer_lobby_refresh">Refresh</string>
     <string name="multiplayer_lobby_settings">Settings</string>
     <string name="multiplayer_lobby_close">Close</string>
+    <string name="multiplayer_session_status">Current session</string>
+    <string name="multiplayer_connected_players">Connected players</string>
+    <string name="multiplayer_hosts">Hosts on this network</string>
+    <string name="multiplayer_hosts_hint">Select a host to join it (applies on next game start)</string>
     <string name="dsi_sd_card">DSi SD card</string>
     <string name="dsi_sd_card_enabled">Enable SD card</string>
     <string name="dsi_sd_card_enabled_summary">Expose an SD card to DSi software</string>

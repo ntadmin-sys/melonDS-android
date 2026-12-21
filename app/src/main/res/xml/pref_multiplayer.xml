@@ -25,7 +25,30 @@
             app:iconSpaceReserved="false"
             android:defaultValue="4"
             app:min="2"
-            android:max="16" />
+            app:max="16"
+            app:showSeekBarValue="true" />
+
+    <Preference
+            android:key="multiplayer_session_status"
+            android:title="@string/multiplayer_session_status"
+            android:selectable="false"
+            app:iconSpaceReserved="false" />
+
+    <Preference
+            android:key="multiplayer_connected_players"
+            android:title="@string/multiplayer_connected_players"
+            android:selectable="false"
+            app:iconSpaceReserved="false" />
+
+    <Preference
+            android:key="multiplayer_hosts"
+            android:title="@string/multiplayer_hosts"
+            app:iconSpaceReserved="false" />
+
+    <Preference
+            android:key="multiplayer_leave_session"
+            android:title="@string/multiplayer_lobby_leave"
+            app:iconSpaceReserved="false" />
 
     <Preference
             android:key="multiplayer_local_ip"

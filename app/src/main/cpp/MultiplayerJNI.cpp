@@ -117,7 +117,7 @@ JNIEXPORT jint JNICALL
 Java_me_magnum_melonds_MultiplayerManager_nativeGetSessionState(JNIEnv* env, jobject thiz)
 {
     LAN* lan = getLanInterface();
-    if (lan == nullptr || !lan->IsActive())
+    if (lan == nullptr || !lan->IsInSession())
         return 0;
 
     return lan->IsSessionHost() ? 1 : 2;
@@ -152,11 +152,14 @@ Java_me_magnum_melonds_MultiplayerManager_nativeGetLobbyInfo(JNIEnv* env, jobjec
     lan->Process();
 
     const int hosts = static_cast<int>(lan->GetDiscoveryList().size());
+    const bool inSession = lan->IsInSession();
 
     char info[64];
     snprintf(info, sizeof(info), "%d|%d|%d|%d",
-             lan->IsSessionHost() ? 1 : 2,
-             lan->GetNumPlayers(), lan->GetMaxPlayers(), hosts);
+             inSession ? (lan->IsSessionHost() ? 1 : 2) : 0,
+             inSession ? lan->GetNumPlayers() : 0,
+             inSession ? lan->GetMaxPlayers() : 0,
+             hosts);
 
     return env->NewStringUTF(info);
 }
@@ -167,7 +170,7 @@ Java_me_magnum_melonds_MultiplayerManager_nativeGetPlayers(JNIEnv* env, jobject 
     std::vector<std::string> players;
 
     LAN* lan = getLanInterface();
-    if (lan != nullptr && lan->IsActive()) {
+    if (lan != nullptr && lan->IsInSession()) {
         for (const auto& player : lan->GetPlayerList()) {
             char entry[96];
             snprintf(entry, sizeof(entry), "%s|%u|%d|%d",

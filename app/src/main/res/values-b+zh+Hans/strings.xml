@@ -253,6 +253,10 @@
     <string name="multiplayer_lobby_refresh">刷新</string>
     <string name="multiplayer_lobby_settings">联机设置</string>
     <string name="multiplayer_lobby_close">关闭</string>
+    <string name="multiplayer_session_status">当前会话</string>
+    <string name="multiplayer_connected_players">已连接玩家</string>
+    <string name="multiplayer_hosts">在线主机</string>
+    <string name="multiplayer_hosts_hint">点击选择要加入的主机（下次启动游戏时生效）</string>
     <string name="filter">过滤器</string>
     <string name="internal_resolution">内部分辨率</string>
     <string name="renderer">渲染器</string>
