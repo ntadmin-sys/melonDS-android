@@ -31,9 +31,26 @@ object MultiplayerManager {
         val maxPlayers: Int,
     )
 
+    data class Lobby(
+        val state: SessionState,
+        val players: Int,
+        val maxPlayers: Int,
+        val hostsOnline: Int,
+    )
+
+    data class LobbyPlayer(
+        val name: String,
+        val ping: Int,
+        val status: Int,
+        val isLocal: Boolean,
+    )
+
     external fun nativeStartDiscovery(): Boolean
     external fun nativeGetDiscoveredSessions(): Array<String>
     external fun nativeGetSessionState(): Int
+    external fun nativeGetLobbyInfo(): String
+    external fun nativeGetPlayers(): Array<String>
+    external fun nativeLeaveSession(): Boolean
     external fun nativeStopDiscovery()
 
     private var multicastLock: WifiManager.MulticastLock? = null
@@ -65,6 +82,49 @@ object MultiplayerManager {
             2 -> SessionState.CLIENT
             else -> SessionState.INACTIVE
         }
+    }
+
+    /**
+     * Reads the current session state, player counts and how many hosts are
+     * currently announcing themselves on the network.
+     */
+    fun getLobby(): Lobby {
+        val fields = nativeGetLobbyInfo().split("|")
+        val state = when (fields.getOrNull(0)?.toIntOrNull()) {
+            1 -> SessionState.HOST
+            2 -> SessionState.CLIENT
+            else -> SessionState.INACTIVE
+        }
+
+        return Lobby(
+            state = state,
+            players = fields.getOrNull(1)?.toIntOrNull() ?: 0,
+            maxPlayers = fields.getOrNull(2)?.toIntOrNull() ?: 0,
+            hostsOnline = fields.getOrNull(3)?.toIntOrNull() ?: 0,
+        )
+    }
+
+    fun getPlayers(): List<LobbyPlayer> {
+        return nativeGetPlayers().mapNotNull { rawPlayer ->
+            val fields = rawPlayer.split("|")
+            if (fields.size < 4)
+                return@mapNotNull null
+
+            LobbyPlayer(
+                name = fields[0].ifBlank { "Player" },
+                ping = fields[1].toIntOrNull() ?: 0,
+                status = fields[2].toIntOrNull() ?: 0,
+                isLocal = fields[3] == "1",
+            )
+        }
+    }
+
+    fun leaveSession(): Boolean {
+        val left = nativeLeaveSession()
+        if (left)
+            releaseMulticastLockIfUnused()
+
+        return left
     }
 
     @Synchronized
@@ -126,6 +186,11 @@ object MultiplayerManager {
      */
     fun scanSessions(): List<Session> {
         return nativeGetDiscoveredSessions().mapNotNull { parseSession(it) }
+    }
+
+    private fun releaseMulticastLockIfUnused() {
+        if (!discoveryActive && highPerformanceLock?.isHeld != true)
+            releaseMulticastLock()
     }
 
     private fun acquireMulticastLock(context: Context) {

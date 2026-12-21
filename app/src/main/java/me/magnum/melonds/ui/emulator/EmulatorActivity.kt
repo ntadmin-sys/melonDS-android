@@ -19,6 +19,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,10 +53,13 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import me.magnum.melonds.MelonEmulator
+import me.magnum.melonds.MultiplayerManager
 import me.magnum.melonds.R
 import me.magnum.melonds.common.PermissionHandler
 import me.magnum.melonds.databinding.ActivityEmulatorBinding
@@ -548,11 +554,7 @@ class EmulatorActivity : AppCompatActivity() {
                             val settingsIntent = Intent(this@EmulatorActivity, SettingsActivity::class.java)
                             settingsLauncher.launch(settingsIntent)
                         }
-                        EmulatorUiEvent.OpenScreen.MultiplayerSettingsScreen -> {
-                            val settingsIntent = Intent(this@EmulatorActivity, SettingsActivity::class.java)
-                            settingsIntent.putExtra(SettingsActivity.KEY_ENTRY_POINT, SettingsActivity.MULTIPLAYER_ENTRY_POINT)
-                            settingsLauncher.launch(settingsIntent)
-                        }
+                        EmulatorUiEvent.OpenScreen.MultiplayerSettingsScreen -> showMultiplayerLobby()
                         is EmulatorUiEvent.ShowPauseMenu -> showPauseMenu(it.pauseMenu)
                         is EmulatorUiEvent.ShowRewindWindow -> showRewindWindow(it.rewindWindow, it.windowPosition)
                         is EmulatorUiEvent.ShowRomSaveStates -> {
@@ -945,6 +947,102 @@ class EmulatorActivity : AppCompatActivity() {
             return true
 
         return super.dispatchGenericMotionEvent(event)
+    }
+
+    private fun showMultiplayerLobby() {
+        val padding = (20 * resources.displayMetrics.density).toInt()
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padding, padding, padding, 0)
+        }
+
+        val statusText = TextView(this).apply {
+            textSize = 15f
+        }
+        content.addView(statusText)
+
+        val leaveButton = Button(this).apply {
+            setText(R.string.multiplayer_lobby_leave)
+        }
+        content.addView(leaveButton)
+
+        fun refresh() {
+            statusText.text = buildMultiplayerLobbyText()
+            leaveButton.isEnabled = MultiplayerManager.getSessionState() != MultiplayerManager.SessionState.INACTIVE
+        }
+
+        var refreshJob: Job? = null
+        var resumeOnDismiss = true
+
+        activeOverlays.addActiveOverlay(EmulatorOverlay.PAUSE_MENU)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.multiplayer_lobby_title)
+            .setView(content)
+            .setPositiveButton(R.string.multiplayer_lobby_refresh, null)
+            .setNeutralButton(R.string.multiplayer_lobby_settings) { _, _ ->
+                resumeOnDismiss = false
+                val settingsIntent = Intent(this, SettingsActivity::class.java)
+                settingsIntent.putExtra(SettingsActivity.KEY_ENTRY_POINT, SettingsActivity.MULTIPLAYER_ENTRY_POINT)
+                settingsLauncher.launch(settingsIntent)
+            }
+            .setNegativeButton(R.string.multiplayer_lobby_close, null)
+            .setOnDismissListener {
+                refreshJob?.cancel()
+                activeOverlays.removeActiveOverlay(EmulatorOverlay.PAUSE_MENU)
+                if (resumeOnDismiss)
+                    viewModel.resumeEmulator()
+            }
+            .create()
+
+        leaveButton.setOnClickListener {
+            MultiplayerManager.leaveSession()
+            refresh()
+        }
+
+        refreshJob = lifecycleScope.launch {
+            while (true) {
+                refresh()
+                delay(1000)
+            }
+        }
+
+        dialog.show()
+        refresh()
+    }
+
+    private fun buildMultiplayerLobbyText(): CharSequence {
+        val lobby = MultiplayerManager.getLobby()
+        val text = StringBuilder()
+        text.append(
+            when (lobby.state) {
+                MultiplayerManager.SessionState.HOST ->
+                    getString(R.string.multiplayer_lobby_hosting, lobby.players, lobby.maxPlayers)
+                MultiplayerManager.SessionState.CLIENT ->
+                    getString(R.string.multiplayer_lobby_joined, lobby.players)
+                else -> getString(R.string.multiplayer_lobby_inactive)
+            }
+        )
+        text.append('\n').append(getString(R.string.multiplayer_lobby_hosts_online, lobby.hostsOnline))
+        text.append("\n\n")
+
+        val players = MultiplayerManager.getPlayers()
+        if (players.isEmpty()) {
+            text.append(getString(R.string.multiplayer_lobby_no_players))
+        } else {
+            players.forEach { player ->
+                val role = when {
+                    player.isLocal -> R.string.multiplayer_lobby_role_local
+                    player.status == 2 -> R.string.multiplayer_lobby_role_host
+                    else -> R.string.multiplayer_lobby_role_client
+                }
+                text.append('\n')
+                    .append(getString(R.string.multiplayer_lobby_player, player.name, getString(role), player.ping))
+            }
+        }
+
+        return text
     }
 
     private fun showSaveStateSlotsDialog(slots: List<SaveStateSlot>, onSlotPicked: (SaveStateSlot) -> Unit) {

@@ -49,6 +49,12 @@ Java_me_magnum_melonds_MultiplayerManager_nativeStartDiscovery(JNIEnv* env, jobj
         return JNI_FALSE;
     }
 
+    // A running session opened its own discovery socket in StartHost/StartClient.
+    // Opening another one would fail to bind and destroy the socket the session
+    // is advertising on, so just reuse it.
+    if (currentLan->IsActive())
+        return JNI_TRUE;
+
     if (!currentLan->StartDiscovery()) {
         if (discoveryOwnsInterface)
             MPInterface::Set(MPInterface_Dummy);
@@ -132,5 +138,65 @@ Java_me_magnum_melonds_MultiplayerManager_nativeStopDiscovery(JNIEnv* env, jobje
 
     discoveryLan = nullptr;
     discoveryOwnsInterface = false;
+}
+
+JNIEXPORT jstring JNICALL
+Java_me_magnum_melonds_MultiplayerManager_nativeGetLobbyInfo(JNIEnv* env, jobject thiz)
+{
+    LAN* lan = getLanInterface();
+    if (lan == nullptr || !lan->IsActive())
+        return env->NewStringUTF("0|0|0|0");
+
+    // Keep the advertised host list fresh while the emulator is paused behind the
+    // lobby dialog (the emulation loop is what normally pumps discovery).
+    lan->Process();
+
+    const int hosts = static_cast<int>(lan->GetDiscoveryList().size());
+
+    char info[64];
+    snprintf(info, sizeof(info), "%d|%d|%d|%d",
+             lan->IsSessionHost() ? 1 : 2,
+             lan->GetNumPlayers(), lan->GetMaxPlayers(), hosts);
+
+    return env->NewStringUTF(info);
+}
+
+JNIEXPORT jobjectArray JNICALL
+Java_me_magnum_melonds_MultiplayerManager_nativeGetPlayers(JNIEnv* env, jobject thiz)
+{
+    std::vector<std::string> players;
+
+    LAN* lan = getLanInterface();
+    if (lan != nullptr && lan->IsActive()) {
+        for (const auto& player : lan->GetPlayerList()) {
+            char entry[96];
+            snprintf(entry, sizeof(entry), "%s|%u|%d|%d",
+                     player.Name, player.Ping, static_cast<int>(player.Status),
+                     player.IsLocalPlayer ? 1 : 0);
+            players.push_back(entry);
+        }
+    }
+
+    jclass stringClass = env->FindClass("java/lang/String");
+    jobjectArray result = env->NewObjectArray(static_cast<jsize>(players.size()), stringClass, nullptr);
+    for (size_t i = 0; i < players.size(); i++) {
+        jstring playerString = env->NewStringUTF(players[i].c_str());
+        env->SetObjectArrayElement(result, static_cast<jsize>(i), playerString);
+        env->DeleteLocalRef(playerString);
+    }
+
+    return result;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_me_magnum_melonds_MultiplayerManager_nativeLeaveSession(JNIEnv* env, jobject thiz)
+{
+    LAN* lan = getLanInterface();
+    if (lan == nullptr || !lan->IsActive())
+        return JNI_FALSE;
+
+    // Safe here because the emulator is paused while the lobby is opened
+    lan->EndSession();
+    return JNI_TRUE;
 }
 }
