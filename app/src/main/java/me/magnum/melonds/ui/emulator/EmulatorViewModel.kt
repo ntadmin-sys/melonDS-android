@@ -425,6 +425,7 @@ class EmulatorViewModel @Inject constructor(
             is RomPauseMenuOption -> {
                 when (option) {
                     RomPauseMenuOption.SETTINGS -> _uiEvent.tryEmit(EmulatorUiEvent.OpenScreen.SettingsScreen)
+                    RomPauseMenuOption.MULTIPLAYER -> _uiEvent.tryEmit(EmulatorUiEvent.OpenScreen.MultiplayerSettingsScreen)
                     RomPauseMenuOption.SAVE_STATE -> {
                         (_emulatorState.value as? EmulatorState.RunningRom)?.let {
                             val saveStateSlots = getRomSaveStateSlots(it.rom)

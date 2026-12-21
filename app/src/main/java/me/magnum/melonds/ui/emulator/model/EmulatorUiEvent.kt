@@ -8,6 +8,7 @@ import me.magnum.melonds.ui.emulator.rewind.model.RewindWindow
 sealed class EmulatorUiEvent {
     sealed class OpenScreen : EmulatorUiEvent() {
         data object SettingsScreen : OpenScreen()
+        data object MultiplayerSettingsScreen : OpenScreen()
         data class CheatsScreen(val romInfo: RomInfo) : OpenScreen()
     }
     data class ShowPauseMenu(val pauseMenu: PauseMenu) : EmulatorUiEvent()
