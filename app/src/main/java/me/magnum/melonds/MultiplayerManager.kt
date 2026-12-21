@@ -38,6 +38,7 @@ object MultiplayerManager {
 
     private var multicastLock: WifiManager.MulticastLock? = null
     private var highPerformanceLock: WifiManager.WifiLock? = null
+    private var discoveryActive = false
 
     /**
      * Starts discovery and holds a multicast lock so broadcast packets reach the app.
@@ -45,6 +46,7 @@ object MultiplayerManager {
     fun startDiscovery(context: Context): Boolean {
         acquireMulticastLock(context)
         val started = nativeStartDiscovery()
+        discoveryActive = started
         if (!started)
             releaseMulticastLock()
 
@@ -53,6 +55,7 @@ object MultiplayerManager {
 
     fun stopDiscovery() {
         nativeStopDiscovery()
+        discoveryActive = false
         releaseMulticastLock()
     }
 
@@ -71,6 +74,10 @@ object MultiplayerManager {
         ) {
             return
         }
+
+        // 游戏内的房间搜索/公告同样依赖广播包，进入联机后也必须继续持有 multicast 锁，
+        // 否则别的设备能开出主机，却在这台设备上搜不到
+        acquireMulticastLock(context)
 
         if (highPerformanceLock?.isHeld == true)
             return
@@ -107,6 +114,10 @@ object MultiplayerManager {
             }
         }
         highPerformanceLock = null
+
+        // 联机结束后释放 multicast 锁，但设置页仍在扫描时保持持有
+        if (!discoveryActive)
+            releaseMulticastLock()
     }
 
     /**

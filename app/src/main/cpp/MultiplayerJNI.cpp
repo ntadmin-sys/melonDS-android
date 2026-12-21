@@ -66,7 +66,10 @@ Java_me_magnum_melonds_MultiplayerManager_nativeGetDiscoveredSessions(JNIEnv* en
     std::vector<std::string> sessions;
 
     LAN* lan = getLanInterface();
-    if (lan != nullptr && lan == discoveryLan) {
+    // The game's own session browser never goes through startDiscovery, so an
+    // active LAN session must be pumped here as well, otherwise the list stays
+    // empty even though a host is advertising itself.
+    if (lan != nullptr && lan->IsActive()) {
         // Process pending announcements and prune stale sessions
         lan->Process();
 
