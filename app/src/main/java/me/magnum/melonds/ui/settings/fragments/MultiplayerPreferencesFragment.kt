@@ -72,6 +72,11 @@ class MultiplayerPreferencesFragment : BasePreferenceFragment(), PreferenceFragm
             true
         }
 
+        findPreference<Preference>("multiplayer_apply_restart")?.setOnPreferenceClickListener {
+            restartRunningGame()
+            true
+        }
+
         updatePreferenceVisibility(modePreference.value)
         updateLocalAddress()
     }
@@ -116,6 +121,7 @@ class MultiplayerPreferencesFragment : BasePreferenceFragment(), PreferenceFragm
         findPreference<Preference>("multiplayer_scan_sessions")?.isVisible = isLanClient
         findPreference<Preference>("multiplayer_host_address")?.isVisible = isLanClient
         findPreference<Preference>("multiplayer_max_players")?.isVisible = isLanHost
+        findPreference<Preference>("multiplayer_apply_restart")?.isVisible = MultiplayerManager.isEmulatorRunning()
     }
 
     /**
@@ -231,6 +237,14 @@ class MultiplayerPreferencesFragment : BasePreferenceFragment(), PreferenceFragm
         hostAddressPreference.text = session.hostAddress
         hostAddressPreference.summary = session.hostAddress
         updatePreferenceVisibility(modePreference.value)
+
+        if (MultiplayerManager.isEmulatorRunning())
+            restartRunningGame()
+    }
+
+    private fun restartRunningGame() {
+        MultiplayerManager.requestEmulatorRestart()
+        requireActivity().finish()
     }
 
     private fun scanSessions() {

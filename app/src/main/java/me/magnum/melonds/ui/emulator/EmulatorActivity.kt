@@ -286,10 +286,22 @@ class EmulatorActivity : AppCompatActivity() {
         }
     }
     private val settingsLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        viewModel.onSettingsChanged()
         setupSustainedPerformanceMode()
         setupFpsCounter()
-        viewModel.resumeEmulator()
+
+        val launchArgs = if (MultiplayerManager.consumeEmulatorRestartRequest()) {
+            LaunchArgs.fromIntent(intent)
+        } else {
+            null
+        }
+
+        if (launchArgs != null) {
+            Toast.makeText(this, R.string.multiplayer_restarting, Toast.LENGTH_SHORT).show()
+            viewModel.relaunchWithNewArgs(launchArgs)
+        } else {
+            viewModel.onSettingsChanged()
+            viewModel.resumeEmulator()
+        }
     }
     private val cheatsLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         viewModel.onCheatsChanged()

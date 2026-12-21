@@ -25,8 +25,14 @@
             app:iconSpaceReserved="false"
             android:defaultValue="4"
             app:min="2"
-            app:max="16"
+            android:max="16"
             app:showSeekBarValue="true" />
+
+    <Preference
+            android:key="multiplayer_apply_restart"
+            android:title="@string/multiplayer_apply_restart"
+            android:summary="@string/multiplayer_apply_restart_summary"
+            app:iconSpaceReserved="false" />
 
     <Preference
             android:key="multiplayer_session_status"

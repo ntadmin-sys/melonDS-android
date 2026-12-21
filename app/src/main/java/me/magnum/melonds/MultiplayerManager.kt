@@ -56,6 +56,8 @@ object MultiplayerManager {
     private var multicastLock: WifiManager.MulticastLock? = null
     private var highPerformanceLock: WifiManager.WifiLock? = null
     private var discoveryActive = false
+    @Volatile private var emulatorRunning = false
+    @Volatile private var restartRequested = false
 
     /**
      * Starts discovery and holds a multicast lock so broadcast packets reach the app.
@@ -127,8 +129,23 @@ object MultiplayerManager {
         return left
     }
 
+    fun isEmulatorRunning(): Boolean = emulatorRunning
+
+    fun requestEmulatorRestart() {
+        restartRequested = true
+    }
+
+    @Synchronized
+    fun consumeEmulatorRestartRequest(): Boolean {
+        val requested = restartRequested
+        restartRequested = false
+        return requested
+    }
+
     @Synchronized
     fun onEmulatorStart(context: Context, mode: MultiplayerMode) {
+        emulatorRunning = true
+
         if (mode != MultiplayerMode.LAN_HOST &&
             mode != MultiplayerMode.LAN_CLIENT
         ) {
@@ -165,6 +182,7 @@ object MultiplayerManager {
 
     @Synchronized
     fun onEmulatorStop() {
+        emulatorRunning = false
         highPerformanceLock?.let {
             try {
                 if (it.isHeld)
