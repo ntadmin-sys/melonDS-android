@@ -75,7 +75,8 @@ object MultiplayerManager {
     fun stopDiscovery() {
         nativeStopDiscovery()
         discoveryActive = false
-        releaseMulticastLock()
+        // 会话仍在进行时保留 multicast 锁，否则关闭设置页后游戏内就再也收不到主机公告
+        releaseMulticastLockIfUnused()
     }
 
     fun getSessionState(): SessionState {

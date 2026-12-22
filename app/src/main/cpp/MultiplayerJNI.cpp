@@ -49,13 +49,10 @@ Java_me_magnum_melonds_MultiplayerManager_nativeStartDiscovery(JNIEnv* env, jobj
         return JNI_FALSE;
     }
 
-    // A running session opened its own discovery socket in StartHost/StartClient.
-    // Opening another one would fail to bind and destroy the socket the session
-    // is advertising on, so just reuse it.
-    if (currentLan->IsActive())
-        return JNI_TRUE;
-
-    if (!currentLan->StartDiscovery()) {
+    // A host session already opened its own discovery socket in StartHost, so
+    // only bind one when it is missing. A client session never opens one, which
+    // used to leave the in-game host list permanently empty.
+    if (!currentLan->IsDiscovering() && !currentLan->StartDiscovery()) {
         if (discoveryOwnsInterface)
             MPInterface::Set(MPInterface_Dummy);
         discoveryOwnsInterface = false;
@@ -130,7 +127,9 @@ Java_me_magnum_melonds_MultiplayerManager_nativeStopDiscovery(JNIEnv* env, jobje
         return;
 
     LAN* currentLan = getLanInterface();
-    if (currentLan == discoveryLan) {
+    // A running session keeps its discovery socket so the in-game host list
+    // keeps working after the settings screen is closed.
+    if (currentLan == discoveryLan && !currentLan->IsInSession()) {
         currentLan->EndDiscovery();
         if (discoveryOwnsInterface)
             MPInterface::Set(MPInterface_Dummy);
