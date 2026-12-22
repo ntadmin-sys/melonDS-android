@@ -673,7 +673,6 @@
     <string name="multiplayer_starting">Memulai sesi…</string>
     <string-array name="multiplayer_mode_options">
         <item>Nonaktif</item>
-        <item>Lokal (aplikasi yang sama)</item>
         <item>LAN – host</item>
         <item>LAN – gabung</item>
     </string-array>

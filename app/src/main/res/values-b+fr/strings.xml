@@ -496,7 +496,6 @@
     <string name="multiplayer_starting">Démarrage de la session…</string>
     <string-array name="multiplayer_mode_options">
         <item>Désactivé</item>
-        <item>Local (même application)</item>
         <item>LAN – hôte</item>
         <item>LAN – rejoindre</item>
     </string-array>

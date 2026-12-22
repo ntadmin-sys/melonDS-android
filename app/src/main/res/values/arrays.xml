@@ -63,7 +63,6 @@
 
     <string-array name="multiplayer_mode_values">
         <item>disabled</item>
-        <item>local</item>
         <item>lan_host</item>
         <item>lan_client</item>
     </string-array>

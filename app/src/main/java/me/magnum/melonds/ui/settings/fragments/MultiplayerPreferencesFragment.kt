@@ -37,6 +37,11 @@ class MultiplayerPreferencesFragment : BasePreferenceFragment(), PreferenceFragm
         val hostAddressPreference = findPreference<EditTextPreference>("multiplayer_host_address")!!
         val playerNamePreference = findPreference<EditTextPreference>("multiplayer_player_name")!!
 
+        // "Local (same app)" is no longer offered; clear any value left over from
+        // a previous version so the list does not show an unknown entry.
+        if (modePreference.value == "local")
+            modePreference.value = MultiplayerMode.DISABLED.name.lowercase()
+
         modePreference.setOnPreferenceChangeListener { _, newValue ->
             updatePreferenceVisibility(newValue as String)
             true

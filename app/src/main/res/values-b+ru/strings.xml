@@ -673,7 +673,6 @@
     <string name="multiplayer_starting">Запуск сессии…</string>
     <string-array name="multiplayer_mode_options">
         <item>Отключено</item>
-        <item>Локально (в одном приложении)</item>
         <item>LAN — хост</item>
         <item>LAN — подключиться</item>
     </string-array>

@@ -555,7 +555,6 @@
     <string name="multiplayer_starting">Avvio della sessione…</string>
     <string-array name="multiplayer_mode_options">
         <item>Disattivato</item>
-        <item>Locale (stessa app)</item>
         <item>LAN – host</item>
         <item>LAN – partecipa</item>
     </string-array>

@@ -180,7 +180,11 @@ class SharedPreferencesSettingsRepository(
     }
 
     private fun getMultiplayerConfiguration(): MultiplayerConfiguration {
-        val mode = enumValueOfIgnoreCase<MultiplayerMode>(preferences.getString("multiplayer_mode", "disabled")!!)
+        val storedMode = enumValueOfIgnoreCase<MultiplayerMode>(preferences.getString("multiplayer_mode", "disabled")!!)
+        // The same-process mode is no longer offered; devices that still have it
+        // stored must fall back to disabled instead of starting a session that
+        // cannot connect.
+        val mode = if (storedMode == MultiplayerMode.LOCAL) MultiplayerMode.DISABLED else storedMode
         return MultiplayerConfiguration(
             mode = mode,
             playerName = preferences.getString("multiplayer_player_name", "Player")!!.ifBlank { "Player" },

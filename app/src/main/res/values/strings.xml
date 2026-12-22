@@ -621,7 +621,6 @@
 
     <string-array name="multiplayer_mode_options">
         <item>Disabled</item>
-        <item>Local (same app)</item>
         <item>LAN \u2013 host</item>
         <item>LAN \u2013 join</item>
     </string-array>

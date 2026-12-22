@@ -438,7 +438,6 @@
     <string name="multiplayer_starting">Iniciando sessão…</string>
     <string-array name="multiplayer_mode_options">
         <item>Desativado</item>
-        <item>Local (mesmo app)</item>
         <item>LAN – host</item>
         <item>LAN – entrar</item>
     </string-array>

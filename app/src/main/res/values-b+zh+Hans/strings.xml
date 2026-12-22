@@ -579,7 +579,6 @@
 
     <string-array name="multiplayer_mode_options">
         <item>禁用</item>
-        <item>本地（同一应用）</item>
         <item>局域网 – 创建会话</item>
         <item>局域网 – 加入会话</item>
     </string-array>
