@@ -199,6 +199,8 @@ Java_me_magnum_melonds_MultiplayerManager_nativeLeaveSession(JNIEnv* env, jobjec
 
     // Safe here because the emulator is paused while the lobby is opened
     lan->EndSession();
+    // Keep scanning so the host list keeps updating after leaving
+    lan->StartDiscovery();
     return JNI_TRUE;
 }
 }
